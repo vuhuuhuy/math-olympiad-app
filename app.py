@@ -254,7 +254,47 @@ def record_question_attempts(user_email, attempts):
     data[email_key].extend(attempts)
     save_student_progress(data)
 
-def get_topic_analytics(user_email):
+def format_practice_topic_label(topic_filter):
+    topic_map = {
+        "All Topics (Mixed)": "Mixed",
+        "🎯 Focus on Weakest Topics": "Weakness Focus",
+        "📐 Geometry & Spatial": "Geometry",
+        "🔢 Number Theory & Arithmetic": "Numbers",
+        "📊 Algebra & Word Problems": "Algebra",
+        "🎲 Counting & Probability": "Counting & Probability",
+        "🧩 Logic & Patterns": "Logic & Patterns",
+    }
+    if topic_filter in topic_map:
+        return topic_map[topic_filter]
+    cleaned = re.sub(r'^[^\w]+', '', str(topic_filter)).strip()
+    return cleaned if cleaned else "Mixed"
+
+def get_session_hints_lookup(user_email):
+    """Builds a lookup of formatted session timestamps to total hints used from local progress."""
+    data = load_student_progress()
+    email_key = user_email.strip().lower() if user_email else ""
+    user_attempts = data.get(email_key, [])
+    session_hints = {}
+    for att in user_attempts:
+        ts = str(att.get("timestamp", "")).strip()
+        if not ts:
+            continue
+        if ts not in session_hints:
+            session_hints[ts] = 0
+        if att.get("hint_used", False):
+            session_hints[ts] += 1
+
+    lookup = {}
+    for ts, count in session_hints.items():
+        lookup[ts] = count
+        try:
+            dt = datetime.strptime(ts.split(".")[0], "%Y-%m-%d %H:%M:%S")
+            lookup[dt.strftime("%d-%m-%y %H:%M")] = count
+        except Exception:
+            pass
+    return lookup
+
+def get_topic_analytics(user_email, last_n_sessions=10):
     STANDARD_CATEGORIES = [
         ("Algebra & Word Problems", "📊"),
         ("Geometry & Spatial", "📐"),
@@ -265,6 +305,12 @@ def get_topic_analytics(user_email):
     data = load_student_progress()
     email_key = user_email.strip().lower() if user_email else ""
     user_attempts = data.get(email_key, [])
+
+    if last_n_sessions is not None and user_attempts:
+        unique_sessions = sorted({str(att.get("timestamp", "")) for att in user_attempts if att.get("timestamp")})
+        if unique_sessions:
+            recent_sessions = set(unique_sessions[-last_n_sessions:])
+            user_attempts = [att for att in user_attempts if str(att.get("timestamp", "")) in recent_sessions]
     
     cat_stats = {}
     for name, icon in STANDARD_CATEGORIES:
@@ -365,19 +411,20 @@ def sample_balanced_questions(questions_pool, target_size, topic_filter):
     random.shuffle(selected)
     return selected
 
-def log_result_to_sheets(test_type, score_str, user_email, duration_str="N/A"):
+def log_result_to_sheets(test_type, score_str, user_email, duration_str="N/A", hints_used=0, timestamp_str=None):
     if not GOOGLE_SHEET_WEB_APP_URL or "DÁN_URL" in GOOGLE_SHEET_WEB_APP_URL:
         return
-    now_local = datetime.now(LOCAL_TZ)
+    now_str = timestamp_str if timestamp_str else datetime.now(LOCAL_TZ).strftime("%Y-%m-%d %H:%M:%S")
     # Prefix with single quote to prevent Google Sheets auto-converting "10/25" into a Date
     safe_score_str = f"'{score_str}" if not score_str.startswith("'") else score_str
     payload = {
         "action": "log_score",
-        "date": now_local.strftime("%Y-%m-%d %H:%M:%S"),
+        "date": now_str,
         "email": user_email,
         "type": test_type,
         "results": safe_score_str,
-        "duration": duration_str
+        "duration": duration_str,
+        "hints": hints_used
     }
     session = get_api_session()
     try:
@@ -413,7 +460,8 @@ def fetch_user_history(user_email):
                                 "email": row[1],
                                 "type": row[2],
                                 "results": row[3],
-                                "duration": row[4] if len(row) >= 5 else "N/A"
+                                "duration": row[4] if len(row) >= 5 else "N/A",
+                                "hints": row[5] if len(row) >= 6 else None
                             })
             return filtered
     except Exception as e:
@@ -843,9 +891,18 @@ if app_mode == "🎲 Practice":
                 score_display = f"{score:.1f}" if score % 1 != 0 else f"{int(score)}"
 
                 if not st.session_state.logged_practice:
-                    log_result_to_sheets(f"Practice Mode - {selected_competition}", f"{score_display}/{total}", user_email, time_str)
-                    # Record detailed question attempts for topic mastery
                     now_str = datetime.now(LOCAL_TZ).strftime("%Y-%m-%d %H:%M:%S")
+                    topic_label = format_practice_topic_label(selected_topic_filter)
+                    hints_used_count = sum(1 for idx in range(len(questions)) if st.session_state.practice_hints_used.get(idx, False))
+                    log_result_to_sheets(
+                        f"Practice Mode - {selected_competition} ({topic_label})",
+                        f"{score_display}/{total}",
+                        user_email,
+                        time_str,
+                        hints_used=hints_used_count,
+                        timestamp_str=now_str
+                    )
+                    # Record detailed question attempts for topic mastery
                     attempts = []
                     for idx, q in enumerate(questions):
                         user_ans = st.session_state.practice_answers.get(idx)
@@ -855,7 +912,7 @@ if app_mode == "🎲 Practice":
                         pts = 0.7 if (is_corr and used_hint) else (1.0 if is_corr else 0.0)
                         attempts.append({
                             "timestamp": now_str,
-                            "session_type": f"Practice ({selected_competition})",
+                            "session_type": f"Practice ({selected_competition} - {topic_label})",
                             "source_file": q.get("source_file", ""),
                             "q_id": q["id"],
                             "category": q.get("category", "Algebra & Word Problems"),
@@ -1113,9 +1170,17 @@ elif app_mode == "📝 Mock Test":
                 score_display = f"{score:.1f}" if score % 1 != 0 else f"{int(score)}"
 
                 if not st.session_state.logged_mock:
-                    log_result_to_sheets(f"Mock Test - {selected_competition} {exam_year}", f"{score_display}/{total}", user_email, time_str)
-                    # Record detailed question attempts for topic mastery
                     now_str = datetime.now(LOCAL_TZ).strftime("%Y-%m-%d %H:%M:%S")
+                    hints_used_count = sum(1 for q in questions if st.session_state.user_hints_used.get(q["id"], False))
+                    log_result_to_sheets(
+                        f"Mock Test - {selected_competition} {exam_year}",
+                        f"{score_display}/{total}",
+                        user_email,
+                        time_str,
+                        hints_used=hints_used_count,
+                        timestamp_str=now_str
+                    )
+                    # Record detailed question attempts for topic mastery
                     attempts = []
                     for q in questions:
                         q_id = q["id"]
@@ -1267,8 +1332,8 @@ elif app_mode == "📊 My History":
     # ==========================================
     # TOPIC MASTERY & STRENGTHS/WEAKNESSES DASHBOARD
     # ==========================================
-    st.markdown("### 🎯 Strengths & Weaknesses (Topic Mastery)")
-    analytics = get_topic_analytics(user_email)
+    st.markdown("### 🎯 Strengths & Weaknesses (Topic Mastery — Last 10 Sessions)")
+    analytics = get_topic_analytics(user_email, last_n_sessions=10)
     total_attempts = sum(cat["attempted"] for cat in analytics)
 
     if total_attempts == 0:
@@ -1331,6 +1396,7 @@ elif app_mode == "📊 My History":
         table_data = []
         chart_data = []
         valid_pcts = []
+        hints_lookup = get_session_hints_lookup(user_email)
 
         for h in history:
             raw_date = str(h.get("date") or h.get("Date") or h.get("timestamp") or "").strip()
@@ -1339,6 +1405,13 @@ elif app_mode == "📊 My History":
             raw_duration = str(h.get("duration") or h.get("Duration") or h.get("Attempt duration") or "N/A").strip()
             if not raw_duration:
                 raw_duration = "N/A"
+
+            raw_hints = None
+            for hk in ("hints", "Hints", "No. of Hints Used", "No. of hints used", "hints_used"):
+                val = h.get(hk)
+                if val is not None and str(val).strip() != "":
+                    raw_hints = val
+                    break
 
             if "T" in raw_score or ("-" in raw_score and ":" in raw_score):
                 try:
@@ -1366,8 +1439,20 @@ elif app_mode == "📊 My History":
                     formatted_date = dt.strftime("%d-%m-%y %H:%M")
                 except Exception:
                     formatted_date = raw_date
+
+            if raw_hints is None:
+                if raw_date in hints_lookup:
+                    raw_hints = hints_lookup[raw_date]
+                elif formatted_date in hints_lookup:
+                    raw_hints = hints_lookup[formatted_date]
+
+            if raw_hints is not None:
+                try:
+                    hints_display = str(int(float(str(raw_hints).strip())))
                 except Exception:
-                    formatted_date = raw_date
+                    hints_display = str(raw_hints).strip()
+            else:
+                hints_display = "N/A"
 
             percentage_str = "N/A"
             pct_number = None
@@ -1386,6 +1471,7 @@ elif app_mode == "📊 My History":
             table_data.append({
                 "Date & Time": formatted_date if formatted_date else "N/A",
                 "Mode / Test Paper": raw_type if raw_type else "Practice Mode",
+                "No. of Hints Used": hints_display,
                 "Score": raw_score if raw_score else "N/A",
                 "Accuracy (%)": percentage_str,
                 "Attempt duration": raw_duration
