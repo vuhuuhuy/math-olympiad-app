@@ -237,7 +237,7 @@
     ],
     "answer": "(B) $\\sqrt{\\pi}$",
     "explanation": "Let the radius of the circle be $r$. Its area is $\\pi r^2$. A square with side $s$ has area $s^2 = \\pi r^2$, so $s = r\\sqrt{\\pi}$. The ratio $\\frac{s}{r} = \\sqrt{\\pi}$.",
-    "hint": "**Key Strategy:** Area Equating & Algebraic Solving\n• **Step 1 (First Move):** Let $s$ be the side length of the square and $r$ be the radius of the circle. Write their area formulas: the square has area $s^2$ and the circle has area $\\pi r^2$.\n• **Step 2 (The Guiding Bridge):** Set the areas equal to each other: $s^2 = \\pi r^2$. Divide both sides by $r^2$ to isolate the squared ratio: $\\left(\\frac{s}{r}\\right)^2 = \\pi$.\n• **Step 3 (How to Finish):** Take the positive square root of both sides of $\\left(\\frac{s}{r}\\right)^2 = \\pi$ to find the ratio $\\frac{s}{r}$.",
+    "hint": "**Key Strategy:** Area Equating & Algebraic Solving\n• **Step 1 (First Move):** Let $s$ be the side length of the square and $r$ be the radius of the circle, and write the area formula for each shape.\n• **Step 2 (The Guiding Bridge):** Set the two area expressions equal to each other, then rearrange the equation to solve for the ratio $\\frac{s}{r}$.",
     "category": "Geometry & Spatial"
   },
   {
