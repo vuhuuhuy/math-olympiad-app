@@ -23,7 +23,7 @@ const getItem = k => { try { return localStorage.getItem(k); } catch (e) { canSa
 const setItem = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); canSave = true; } catch (e) { canSave = false; } };
 const place = () => ACC ? KEY + ":" + ACC.user : KEY; // each student has a separate place in this browser
 function read(k) { try { return Object.assign(blank(), JSON.parse(getItem(k) || "{}")); } catch (e) { return blank(); } }
-function load() { signIn = getItem(KEY + "-signin") === "1"; try { ACC = signIn ? JSON.parse(getItem(KEY + "-account")) : null; } catch (e) { ACC = null; } S = read(place()); if (ACC) S.name = ACC.name; }
+function load() { signIn = !!CONFIG.signIn || getItem(KEY + "-signin") === "1"; try { ACC = signIn ? JSON.parse(getItem(KEY + "-account")) : null; } catch (e) { ACC = null; } S = read(place()); if (ACC) S.name = ACC.name; }
 function save() { if (signIn && !ACC) return; setItem(place(), JSON.stringify(S)); }
 
 /* ---------- text: small markdown + maths ---------- */
@@ -197,23 +197,53 @@ async function sync() { // sends new scores and brings back all of this student'
 }
 function leave() { ACC = null; setItem(KEY + "-account", null); S = blank(); choice = null; }
 let gateMsg = "";
-const SAY = { wrong: "That username and password do not match. Check both and try again.", wait: "Too many wrong tries. Wait 15 minutes, then try again.", short: "Use at least 8 characters for the new password.", signin: "Please sign in again.", busy: "The score sheet is busy. Try again in a moment." };
+const SAY = { wrong: "That username and password do not match. Check both and try again.", wait: "Too many wrong tries. Wait 15 minutes, then try again.", short: "Use at least 8 characters for the new password.", signin: "Please sign in again.", busy: "The score sheet is busy. Try again in a moment.",
+  code: "This invitation does not work any more. Ask the person who invited you for a new one.", taken: "Someone already uses that username. Try another one.", full: "All places are taken. Ask the person who invited you.", user: "Use 2 to 20 letters or numbers for the username.", same: "The password cannot be the same as the username." };
 const OFFLINE = "Could not connect. Check the internet connection and try again.";
+let invite = "", joining = false; // from an invitation link: .../#join=CODE
+function readInvite() {
+  const m = location.hash.match(/^#join=([\w-]{4,40})$/); if (!m) return;
+  if (!ACC) { invite = m[1]; joining = true; return; }
+  history.replaceState(null, "", "#home");
+  setTimeout(() => ask("Make another account?", `You are signed in as ${esc(ACC.name)}. To make an account for someone else on this device, sign out first, then open the invitation again.`, "Sign out", signOut, "Stay signed in"), 0);
+}
+function joinPage() {
+  return `<section class="sheet gate"><h1>Create your account</h1><p class="soft" style="margin-top:8px">Practise for AMC 8, SASMO and Kangaroo. Other students cannot see your scores. The person who runs the app can.</p>
+    <form data-form="join">${invite ? "" : `<label class="lab">Invitation code<input type="text" id="code" autocomplete="off" autocapitalize="none" spellcheck="false" required></label>`}
+    <label class="lab">What should we call you?<input type="text" id="nick" maxlength="30" autocomplete="off" required><span class="small soft">A nickname is best, not your full name.</span></label>
+    <label class="lab">Choose a username<input type="text" id="user" maxlength="30" autocomplete="username" autocapitalize="none" spellcheck="false" required><span class="small soft">Letters and numbers. You sign in with this.</span></label>
+    <label class="lab">Choose a password<input type="password" id="pass" autocomplete="new-password" minlength="8" maxlength="100" required><span class="small soft">At least 8 characters. Write it down somewhere safe.</span></label>
+    <label class="show"><input type="checkbox" data-showpass> Show password</label>
+    <button class="btn main">Create account</button><p id="msg" role="status"></p></form>
+    <p class="small soft" style="margin:0">Already have an account? <button class="link" data-act="tologin">Sign in</button></p></section>`;
+}
 function gate() {
-  return `<section class="sheet gate"><h1>Sign in</h1><p class="soft" style="margin-top:8px">Other students cannot see your scores.</p>
+  return joining ? joinPage() : `<section class="sheet gate"><h1>Sign in</h1><p class="soft" style="margin-top:8px">Other students cannot see your scores.</p>
     <form data-form="login"><label class="lab">Username<input type="text" id="user" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
     <label class="lab">Password<input type="password" id="pass" autocomplete="current-password" required></label>
     <label class="show"><input type="checkbox" data-showpass> Show password</label>
     <button class="btn main">Sign in</button><p id="msg" role="status">${gateMsg}</p></form>
-    <p class="small soft" style="margin:0">Forgot your password? Ask the person who gave you your username for a new one.</p></section>`;
+    <p class="small soft" style="margin:0">Forgot your password? Ask the person who runs this app for a new one.</p>
+    <p class="small soft" style="margin:8px 0 0">New here? <button class="link" data-act="tojoin">Create an account</button></p></section>`;
+}
+function enter(r) {
+  ACC = { user: r.user, name: r.name, token: r.token }; setItem(KEY + "-account", JSON.stringify(ACC)); gateMsg = "";
+  S = read(place()); S.name = r.name; addRows(r.rows || []); save(); history.replaceState(null, "", "#home"); draw(); sync();
+  if (!joining) mine(); joining = false; invite = "";
+}
+function mine() { // practice done here before anyone signed in
+  const before = read(KEY), n = before.sessions.filter(s => s.items).length;
+  if (n) ask("Is this your work?", `${plural(n, "session")} ${n === 1 ? "was" : "were"} done in this browser before sign-in was added. Add ${n === 1 ? "it" : "them"} only if you did ${n === 1 ? "it" : "them"}.`, "Yes, add to my scores", () => { adopt(before); setItem(KEY, null); draw(); sync(); }, "No, not mine");
 }
 const FORM = {
   async login(f) {
     const r = await ask4({ action: "login", user: $("#user").value, password: $("#pass").value }); if (!r.ok) return SAY[r.error] || SAY.busy;
-    ACC = { user: r.user, name: r.name, token: r.token }; setItem(KEY + "-account", JSON.stringify(ACC)); gateMsg = "";
-    S = read(place()); S.name = r.name; addRows(r.rows || []); save(); history.replaceState(null, "", "#home"); draw(); sync();
-    const before = read(KEY), n = before.sessions.filter(s => s.items).length;
-    if (n) ask("Is this your work?", `${plural(n, "session")} ${n === 1 ? "was" : "were"} done in this browser before sign-in was added. Add ${n === 1 ? "it" : "them"} only if you did ${n === 1 ? "it" : "them"}.`, "Yes, add to my scores", () => { adopt(before); setItem(KEY, null); draw(); sync(); }, "No, not mine");
+    enter(r);
+  },
+  async join() {
+    const r = await ask4({ action: "signup", code: invite || $("#code").value, name: $("#nick").value, user: $("#user").value, password: $("#pass").value });
+    if (!r.ok) return r.error === "wait" ? "Too many wrong codes. Wait 15 minutes, then try again." : SAY[r.error] || SAY.busy;
+    enter(r); ask("Your account is ready", `Your username is <b>${esc(r.user)}</b>. Write it down with your password, so you can sign in on another device.`, "Start practising", () => mine(), "");
   },
   async password() {
     const next = $("#next").value; if (next.length < 8) return SAY.short; if (next !== $("#next2").value) return "The two new passwords are not the same.";
@@ -380,7 +410,7 @@ function settings() {
 
 /* ---------- actions ---------- */
 function ask(title, text, yes, fn, no = "Go back") {
-  const d = $("#ask"); d.classList.remove("wide"); d.innerHTML = `<h2>${title}</h2><p>${text}</p><div class="row"><button class="btn main" value="y">${yes}</button><button class="btn" value="n">${no}</button></div>`;
+  const d = $("#ask"); d.classList.remove("wide"); d.innerHTML = `<h2>${title}</h2><p>${text}</p><div class="row"><button class="btn main" value="y">${yes}</button>${no ? `<button class="btn" value="n">${no}</button>` : ""}</div>`;
   d.onclick = e => { const b = e.target.closest("button"); if (!b) return; d.close(); if (b.value === "y") fn(); }; d.showModal();
 }
 function guard(fn) { if (!S.active) return fn(); ask("Start something new?", S.active.mode === "mock" ? "Your running mock test will be thrown away." : "Your open practice set will be closed. Answers you already checked are kept.", "Start new", () => { if (S.active.mode === "practice") keepOpenSet(); S.active = null; fn(); }); }
@@ -408,6 +438,7 @@ const ACT = {
   async import() { $("#msg").textContent = "Getting scores…"; try { const n = await importSheet(); $("#msg").textContent = n ? plural(n, "score") + " added to Progress." : "Saved. Your scores are up to date."; } catch (e) { $("#msg").textContent = "Could not reach the sheet. Check the internet connection and try again."; } },
   export() { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(S)], { type: "application/json" })); a.download = "math-olympiad-backup.json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); },
   signout() { signOut(); },
+  tojoin() { joining = true; gateMsg = ""; draw(); }, tologin() { joining = false; draw(); },
   reset() { ask("Erase all progress?", "All scores, squares and mistakes on this device will be deleted. This cannot be undone.", "Erase", () => { const { name, email } = S; S = blank(); S.name = name; S.email = email; save(); go("home"); }); }
 };
 document.addEventListener("click", e => {
@@ -437,7 +468,7 @@ setInterval(() => {
   if (A.mode === "mock") { const left = (A.end - Date.now()) / 1000; if (left <= 0) { if ($("#ask").open) $("#ask").close(); return finishMock(); } const c = $("#clock"); if (view === "play" && c) { c.textContent = clock(left); c.classList.toggle("low", left < 300); } }
   else if (view === "play" && !document.hidden && !A.done[A.qs[A.i]]) { A.secs++; if (A.secs % 5 === 0) save(); const c = $("#clock"); if (c) c.textContent = clock(A.secs); }
 }, 1000);
-addEventListener("hashchange", () => { choice = null; draw(); });
+addEventListener("hashchange", () => { choice = null; readInvite(); draw(); });
 addEventListener("online", () => ACC ? sync() : sendPending());
 
 /* ---------- start ---------- */
@@ -447,6 +478,6 @@ const start = () => { if (S.active && !S.active.qs.every(id => Q[id])) S.active 
 const asked = signIn ? null : checkSignIn(), first = getItem(KEY + "-signin") == null && !S.sessions.length && asked;
 // a browser that is new here waits a moment for the answer; every other one opens straight away
 Promise.all([questions, first && Promise.race([first, new Promise(ok => setTimeout(ok, 4000))])]).then(() => {
-  if (getItem(KEY + "-signin") === "1") load();
-  start(); if (!signIn && asked) asked.then(on => { if (on && !signIn && !S.active) { load(); start(); } else if (!on) sendPending(); });
+  if (!signIn && getItem(KEY + "-signin") === "1") load();
+  readInvite(); start(); if (!signIn && asked) asked.then(on => { if (on && !signIn && !S.active) { load(); start(); } else if (!on) sendPending(); });
 });

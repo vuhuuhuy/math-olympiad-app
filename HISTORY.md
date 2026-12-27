@@ -1,5 +1,11 @@
 # History
 
+## 27 December 2026: friends can create their own account
+
+- An invitation link opens a sign-up page: nickname, username and password. No email is asked for.
+- The invitation code, the link and the largest number of accounts are kept in the score sheet, in the Invite tab.
+- The app now always starts with sign-in.
+
 ## 27 December 2026: sign-in for each student
 
 - The app can ask for a username and password. It starts doing so by itself once the score sheet has its new script; until then it works as before.
