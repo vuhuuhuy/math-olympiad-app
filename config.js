@@ -1,6 +1,6 @@
 /* Settings you can edit. Save the file and upload it again to change the app. */
 const CONFIG = {
-  // Score log. Scores are only sent when a Gmail address is entered in Settings inside the app.
+  // The score sheet. When its script has usernames and passwords, the app asks for a sign-in by itself.
   sheetUrl: "https://script.google.com/macros/s/AKfycbxv5mU7px4_bOP2N9nAJ9Mlx2a58W4TSxSNSIq-iIk9aEuDoZn2JQmMP6z_Kbw3M8KkJw/exec",
 
   // day: "YYYY-MM-DD" shows a countdown. Leave day empty if only the month is known.

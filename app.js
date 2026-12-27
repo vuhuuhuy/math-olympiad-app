@@ -18,8 +18,13 @@ const paperName = id => { const p = paperInfo(id); return p ? comp(p.comp).name 
 const KEY = "math-olympiad-v1";
 const blank = () => ({ name: "", email: "", comp: CONFIG.competitions[0].id, opts: { n: 10, topic: "mix", level: "all" }, q: {}, sessions: [], active: null, pending: [] });
 let S = blank(), canSave = true;
-function load() { try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(blank(), JSON.parse(raw)); } catch (e) { canSave = false; } }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); canSave = true; } catch (e) { canSave = false; } }
+let ACC = null, signIn = false; // ACC: who is signed in {user, name, token}. signIn: the sheet asks for a sign-in.
+const getItem = k => { try { return localStorage.getItem(k); } catch (e) { canSave = false; return null; } };
+const setItem = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); canSave = true; } catch (e) { canSave = false; } };
+const place = () => ACC ? KEY + ":" + ACC.user : KEY; // each student has a separate place in this browser
+function read(k) { try { return Object.assign(blank(), JSON.parse(getItem(k) || "{}")); } catch (e) { return blank(); } }
+function load() { signIn = getItem(KEY + "-signin") === "1"; try { ACC = signIn ? JSON.parse(getItem(KEY + "-account")) : null; } catch (e) { ACC = null; } S = read(place()); if (ACC) S.name = ACC.name; }
+function save() { if (signIn && !ACC) return; setItem(place(), JSON.stringify(S)); }
 
 /* ---------- text: small markdown + maths ---------- */
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -81,9 +86,9 @@ function startMock(id) {
   const c = comp(paperInfo(id).comp), qs = PAPERS[id].filter(q => !q.hold).map(q => q.id);
   S.active = { mode: "mock", comp: c.id, paper: id, qs, i: 0, ans: {}, flag: {}, start: Date.now(), end: Date.now() + c.minutes * 60000 }; save(); go("play");
 }
-function record(id, r) {
+function record(id, r, t = Date.now()) {
   const o = S.q[id] || { k: 0, fix: false };
-  o.r = r; o.t = Date.now(); o.k++; if (r === "ok") o.fix = false; else o.fix = true;
+  o.r = r; o.t = t; o.k++; if (r === "ok") o.fix = false; else o.fix = true;
   S.q[id] = o;
 }
 function finishPractice() {
@@ -103,19 +108,21 @@ function finishMock() {
 }
 function closeSession(s) {
   s.t = Date.now(); S.sessions.push(s); S.active = null;
-  if (S.email && CONFIG.sheetUrl) S.pending.push(sheetRow(s));
-  save(); sendPending(); go("result");
+  if (ACC || (S.email && CONFIG.sheetUrl)) S.pending.push(sheetRow(s));
+  save(); if (ACC) sync(); else sendPending(); go("result");
 }
 
-/* ---------- Google Sheet log (only when an email is set) ---------- */
+/* ---------- Google Sheet: scores ---------- */
 function sheetRow(s) {
   const d = new Date(s.t), p = n => String(n).padStart(2, "0"), c = s.comp;
-  return { action: "log_score", date: `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`, email: S.email,
+  const row = { action: "log_score", date: `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`, email: S.email,
     type: s.mode === "mock" ? `Mock Test - ${c} ${s.paper.replace(/^.*-/, "")}` : `Practice Mode - ${c} (${s.label})`, results: `'${num(s.pts)}/${s.max}`, duration: longTime(s.secs), hints: s.hints };
+  if (ACC) { delete row.action; delete row.email; row.results = row.results.slice(1); row.key = "t" + s.t; row.details = JSON.stringify({ m: s.mode, c, p: s.paper, l: s.label, i: s.items }); }
+  return row;
 }
 let sending = false;
 async function sendPending() {
-  if (sending || !CONFIG.sheetUrl) return; sending = true;
+  if (sending || signIn || !CONFIG.sheetUrl) return; sending = true;
   try { while (S.pending.length) { await fetch(CONFIG.sheetUrl, { method: "POST", mode: "no-cors", body: JSON.stringify(S.pending[0]) }); S.pending.shift(); save(); } } catch (e) { /* offline: kept and sent next time */ }
   sending = false;
 }
@@ -126,21 +133,106 @@ function sheetTime(v) { // "2026-10-22 9:58:11" (time on the clock) or an ISO da
 async function importSheet() {
   const me = S.email, r = await fetch(CONFIG.sheetUrl + "?type=history"); let rows = await r.json();
   if (!Array.isArray(rows)) rows = rows.data || rows.history || rows.results || [];
-  let added = 0; if (S.email !== me) return 0;
-  for (const x of rows) {
-    const g = Array.isArray(x) ? { date: x[0], email: x[1], type: x[2], results: x[3], duration: x[4], hints: x[5] } : { date: x.date || x.Date || x.timestamp, email: x.email || x.Email || x.EMAIL, type: x.type || x.Type, results: x.results || x.Results || x.score, duration: x.duration || x.Duration || x["Attempt duration"], hints: x.hints ?? x.Hints ?? x.hints_used ?? x["No. of Hints Used"] };
-    if (String(g.email || "").trim().toLowerCase() !== me) continue;
-    const t = sheetTime(g.date), m = String(g.results).trim().replace(/^'/, "").match(/^(-?[\d.]+)\s*\/\s*(\d+)$/); if (!t || !m) continue;
-    // already here (own session, imported before, or the same set saved twice by a double click)
-    if (S.sessions.some(s => Math.abs(s.t - t) < 5000 && s.max === +m[2] && Math.abs(s.pts - m[1]) < 0.06)) continue;
-    const type = String(g.type || ""), k = CONFIG.competitions.find(c => type.includes(c.id)) || CONFIG.competitions[0], d = String(g.duration || ""), min = d.match(/(\d+) min/), sec = d.match(/(\d+) sec/);
-    S.sessions.push({ t, old: true, mode: type.startsWith("Mock") ? "mock" : "practice", comp: k.id, label: type.replace(/^.*?- /, ""), pts: +m[1], max: +m[2], right: null, total: +m[2], hints: g.hints == null || g.hints === "" ? null : +g.hints || 0, secs: (min ? +min[1] * 60 : 0) + (sec ? +sec[1] : 0) });
-    added++;
-  }
-  S.sessions.sort((a, b) => a.t - b.t); save(); return added;
+  if (S.email !== me || signIn) return 0;
+  return addRows(rows.map(x => Array.isArray(x) ? { date: x[0], email: x[1], type: x[2], results: x[3], duration: x[4], hints: x[5] } : { date: x.date || x.Date || x.timestamp, email: x.email || x.Email || x.EMAIL, type: x.type || x.Type, results: x.results || x.Results || x.score, duration: x.duration || x.Duration || x["Attempt duration"], hints: x.hints ?? x.Hints ?? x.hints_used ?? x["No. of Hints Used"] })
+    .filter(g => String(g.email || "").trim().toLowerCase() === me));
 }
+const goodItems = l => (Array.isArray(l) ? l : []).filter(x => Array.isArray(x) && typeof x[0] === "string" && ["ok", "hint", "no"].includes(x[1])).map(x => [x[0], x[1], x[2] == null ? null : +x[2] || 0, +x[3] || 0]);
+function addRows(rows) { // sheet rows -> sessions; returns how many are new here
+  let added = 0, squares = false;
+  for (const g of rows) {
+    const t = /^t\d+$/.test(g.key || "") ? +g.key.slice(1) : sheetTime(g.date), m = String(g.results).trim().replace(/^'/, "").match(/^(-?[\d.]+)\s*\/\s*(\d+)$/); if (!t || !m) continue;
+    let d = null; try { d = g.details ? JSON.parse(g.details) : null; } catch (e) { /* plain score */ }
+    const items = d ? goodItems(d.i) : [];
+    // already here (own session, brought in before, or the same set saved twice by a double click)
+    const same = S.sessions.find(s => Math.abs(s.t - t) < 5000 && s.max === +m[2] && Math.abs(s.pts - m[1]) < 0.06);
+    if (same && (same.items || !items.length)) continue;
+    const type = String(g.type || ""), k = CONFIG.competitions.find(c => type.includes(c.id)) || CONFIG.competitions[0], dur = String(g.duration || ""), min = dur.match(/(\d+) min/), sec = dur.match(/(\d+) sec/);
+    const s = { t, old: true, mode: type.startsWith("Mock") ? "mock" : "practice", comp: k.id, label: type.replace(/^.*?- /, ""), pts: +m[1], max: +m[2], right: null, total: +m[2], hints: g.hints == null || g.hints === "" ? null : +g.hints || 0, secs: (min ? +min[1] * 60 : 0) + (sec ? +sec[1] : 0) };
+    if (items.length) { delete s.old; Object.assign(s, { items, right: items.filter(x => x[1] !== "no").length, total: items.length, label: String(d.l || "Practice") }); if (paperInfo(d.p)) s.paper = d.p; else if (s.mode === "mock") delete s.items; squares = true; }
+    if (same) Object.assign(same, s); else { S.sessions.push(s); added++; }
+  }
+  S.sessions.sort((x, y) => x.t - y.t); if (squares) redoSquares(); save(); return added;
+}
+function redoSquares() { // the squares and Fix my mistakes follow from the sessions, so every device shows the same
+  S.q = {}; for (const s of S.sessions) for (const [id, r] of s.items || []) record(id, r, s.t);
+  const A = S.active; if (A && A.mode === "practice") for (const id in A.res) record(id, A.res[id]);
+}
+function adopt(from) { // adds sessions made before signing in, or from a backup file
+  let n = 0;
+  for (const s of from.sessions || []) {
+    const items = goodItems(s.items); if (!items.length || !(s.t > 0) || !(s.max > 0) || (s.mode === "mock" && !paperInfo(s.paper))) continue;
+    const same = S.sessions.find(x => Math.abs(x.t - s.t) < 5000 && x.max === s.max && Math.abs(x.pts - s.pts) < 0.06); if (same && same.items) continue;
+    const c = Object.assign({}, s, { items }); delete c.old; if (same) Object.assign(same, c); else S.sessions.push(c);
+    S.pending.push(sheetRow(c)); n++;
+  }
+  S.sessions.sort((x, y) => x.t - y.t); redoSquares(); save(); return n;
+}
+
+/* ---------- sign-in ---------- */
+// text/plain keeps this a simple request, which is what Google's script address accepts from a web page
+async function ask4(data) { const r = await fetch(CONFIG.sheetUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(data) }); return r.json(); }
+async function checkSignIn() { // has the sheet been switched to usernames and passwords?
+  if (signIn || !CONFIG.sheetUrl) return signIn;
+  let on = false; try { const h = await (await fetch(CONFIG.sheetUrl + "?type=hello")).json(); on = !!h && h.app === "math-olympiad" && h.signIn === true; } catch (e) { /* offline, or still the first script */ }
+  setItem(KEY + "-signin", on ? "1" : "0"); return on;
+}
+let syncing = false, again = false;
+async function sync() { // sends new scores and brings back all of this student's scores
+  if (!ACC) return; if (syncing) { again = true; return; } syncing = true;
+  const me = ACC.token; let ok = false;
+  try {
+    do {
+      again = false; const sent = S.pending.slice(0, 50), r = await ask4({ action: "sync", user: ACC.user, token: me, rows: sent });
+      if (!ACC || ACC.token !== me) break;
+      if (r.error === "signin") { leave(); gateMsg = "Please sign in again. Your scores are safe."; draw(); break; }
+      if (!r.ok) break;
+      const keys = sent.map(x => x.key); S.pending = S.pending.filter(x => !keys.includes(x.key));
+      if (r.name && r.name !== ACC.name) { S.name = ACC.name = r.name; setItem(KEY + "-account", JSON.stringify(ACC)); }
+      if (addRows(r.rows || []) && (view === "progress" || view === "home") && !$("#ask").open) draw(true);
+      ok = true; if (S.pending.length) again = true;
+    } while (again);
+  } catch (e) { /* offline: kept and sent next time */ }
+  syncing = false; return ok;
+}
+function leave() { ACC = null; setItem(KEY + "-account", null); S = blank(); choice = null; }
+let gateMsg = "";
+const SAY = { wrong: "That username and password do not match. Check both and try again.", wait: "Too many wrong tries. Wait 15 minutes, then try again.", short: "Use at least 8 characters for the new password.", signin: "Please sign in again.", busy: "The score sheet is busy. Try again in a moment." };
+const OFFLINE = "Could not connect. Check the internet connection and try again.";
+function gate() {
+  return `<section class="sheet gate"><h1>Sign in</h1><p class="soft" style="margin-top:8px">Other students cannot see your scores.</p>
+    <form data-form="login"><label class="lab">Username<input type="text" id="user" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+    <label class="lab">Password<input type="password" id="pass" autocomplete="current-password" required></label>
+    <label class="show"><input type="checkbox" data-showpass> Show password</label>
+    <button class="btn main">Sign in</button><p id="msg" role="status">${gateMsg}</p></form>
+    <p class="small soft" style="margin:0">Forgot your password? Ask the person who gave you your username for a new one.</p></section>`;
+}
+const FORM = {
+  async login(f) {
+    const r = await ask4({ action: "login", user: $("#user").value, password: $("#pass").value }); if (!r.ok) return SAY[r.error] || SAY.busy;
+    ACC = { user: r.user, name: r.name, token: r.token }; setItem(KEY + "-account", JSON.stringify(ACC)); gateMsg = "";
+    S = read(place()); S.name = r.name; addRows(r.rows || []); save(); history.replaceState(null, "", "#home"); draw(); sync();
+    const before = read(KEY), n = before.sessions.filter(s => s.items).length;
+    if (n) ask("Is this your work?", `${plural(n, "session")} ${n === 1 ? "was" : "were"} done in this browser before sign-in was added. Add ${n === 1 ? "it" : "them"} only if you did ${n === 1 ? "it" : "them"}.`, "Yes, add to my scores", () => { adopt(before); setItem(KEY, null); draw(); sync(); }, "No, not mine");
+  },
+  async password() {
+    const next = $("#next").value; if (next.length < 8) return SAY.short; if (next !== $("#next2").value) return "The two new passwords are not the same.";
+    const r = await ask4({ action: "password", user: ACC.user, token: ACC.token, password: $("#pass").value, next }); if (!r.ok) return r.error === "wrong" ? "The current password is not right." : SAY[r.error] || SAY.busy;
+    for (const i of document.querySelectorAll("form input[type=password]")) i.value = ""; return "Password changed.";
+  }
+};
+document.addEventListener("submit", async e => {
+  e.preventDefault(); const f = e.target, b = $("button.main", f), m = $("[role=status]", f); if (b.disabled) return; b.disabled = true; m.textContent = "One moment…"; let t;
+  try { t = await FORM[f.dataset.form](f); } catch (x) { t = OFFLINE; } b.disabled = false; m.textContent = t || "";
+});
+async function signOut() {
+  if (S.pending.length) await sync(); if (!ACC) return; const n = S.pending.length, open = S.active;
+  const out = () => { const a = ACC; ask4({ action: "signout", user: a.user, token: a.token }).catch(() => {}); setItem(place(), null); leave(); gateMsg = ""; history.replaceState(null, "", "#home"); draw(); };
+  if (n || open) ask("Sign out now?", (n ? `${plural(n, "score")} could not be saved to the sheet yet and will be lost. Connect to the internet first. ` : "") + (open ? "The set you have open will be closed." : ""), "Sign out", out, "Stay signed in"); else out();
+}
+
 async function syncHistory() { // quietly brings in scores from the sheet, also those made on another device
-  if (!S.email || !CONFIG.sheetUrl) return;
+  if (ACC) return sync(); if (signIn || !S.email || !CONFIG.sheetUrl) return;
   try { await sendPending(); if (await importSheet() && (view === "progress" || view === "home")) draw(true); } catch (e) { /* offline: tries again next time */ }
 }
 
@@ -152,8 +244,9 @@ function go(v, arg) { shown = arg == null ? null : arg; if (location.hash === "#
 function draw(keep) {
   view = VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : "home";
   if (view === "play" && !S.active) view = "home";
-  $("#top").innerHTML = `<div class="in"><b>Math Olympiad App</b>${[["home", "Home"], ["progress", "Progress"], ["settings", "Settings"]].map(([k, n]) => `<button data-go="${k}" ${view === k ? 'aria-current="page"' : ""}>${n}</button>`).join("")}</div>`;
-  app.innerHTML = (canSave ? "" : `<p class="note bad">This browser is not letting the app save. Progress will be lost when the page closes. Try a normal (not private) window.</p>`) + VIEWS[view]();
+  const shut = signIn && !ACC; if (shut) view = "gate";
+  $("#top").innerHTML = `<div class="in"><b>Math Olympiad App</b>${(shut ? [] : [["home", "Home"], ["progress", "Progress"], ["settings", "Settings"]]).map(([k, n]) => `<button data-go="${k}" ${view === k ? 'aria-current="page"' : ""}>${n}</button>`).join("")}</div>`;
+  app.innerHTML = (canSave ? "" : `<p class="note bad">This browser is not letting the app save. Progress will be lost when the page closes. Try a normal (not private) window.</p>`) + (shut ? gate() : VIEWS[view]());
   if (!keep) { window.scrollTo(0, 0); app.focus({ preventScroll: true }); }
 }
 const sel = (name, val, opts) => `<select data-opt="${name}">${opts.map(([v, t]) => `<option value="${esc(v)}" ${String(v) === String(val) ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>`;
@@ -168,7 +261,7 @@ function home() {
     <div class="tabs" role="group" aria-label="Competition">${CONFIG.competitions.map(x => `<button data-comp="${x.id}" aria-pressed="${x.id === c.id}">${x.name}</button>`).join("")}</div></div>
   <p class="exam"><strong>${c.name}: ${c.exam}</strong>${days > 0 ? `, ${plural(days, "day")} to go` : days === 0 ? ", today. Good luck!" : ""}${CONFIG.otherDates.map(d => `<span class="soft"> &nbsp; ${d.name}: ${d.exam}</span>`).join("")}</p>
   ${A ? `<div class="sheet row" style="border-color:var(--blue)"><div style="flex:1 1 260px"><h2>${A.mode === "mock" ? "Mock test " + paperName(A.paper) + " is running" : "You have a practice set open"}</h2><span class="soft">${A.mode === "mock" ? clock((A.end - Date.now()) / 1000) + " left" : Object.keys(A.done).length + " of " + A.qs.length + " finished"}</span></div><button class="btn main" data-go="play">Continue</button></div>` : ""}
-  ${!S.email && !S.sessions.length ? `<div class="sheet row" style="border-color:var(--blue)"><div style="flex:1 1 260px"><h2>Used the old app?</h2><span class="soft">Add your Gmail once and your old scores come with you.</span></div><button class="btn" data-go="settings">Bring my scores</button></div>` : ""}
+  ${!ACC && !S.email && !S.sessions.length ? `<div class="sheet row" style="border-color:var(--blue)"><div style="flex:1 1 260px"><h2>Used the old app?</h2><span class="soft">Add your Gmail once and your old scores come with you.</span></div><button class="btn" data-go="settings">Bring my scores</button></div>` : ""}
   <div class="do">
     <section class="sheet"><h2>Practice</h2>
       <div class="fields"><label>Topic${sel("topic", o.topic, [["mix", "All topics"], ["weak", "My weakest topics"], ...TOPICS.map(t => [t, t])])}</label>
@@ -268,14 +361,20 @@ function progress() {
 }
 function settings() {
   const held = CONFIG.papers.flatMap(p => (PAPERS[p.id] || []).filter(q => q.hold));
-  return `<section class="sheet" style="margin-top:0"><h1>Settings</h1>
+  return (ACC ? `<section class="sheet" style="margin-top:0"><h1>Settings</h1>
+    <div class="row" style="margin-top:12px"><p style="flex:1 1 260px;margin:0">Signed in as <b>${esc(ACC.name)}</b>${ACC.name.toLowerCase() === ACC.user ? "" : ` (${esc(ACC.user)})`}.<br><span class="small soft">${S.pending.length ? plural(S.pending.length, "score") + " waiting to be saved. This happens by itself when the internet is back." : "All your scores are saved. They follow you to any device you sign in on."}</span></p><button class="btn" data-act="signout">Sign out</button></div></section>
+  <section class="sheet"><h2>Change password</h2><form data-form="password"><input type="text" value="${esc(ACC.user)}" autocomplete="username" hidden>
+    <div class="fields three"><label>Current password<input type="password" id="pass" autocomplete="current-password" required></label><label>New password<input type="password" id="next" autocomplete="new-password" minlength="8" required></label><label>New password again<input type="password" id="next2" autocomplete="new-password" required></label></div>
+    <label class="show"><input type="checkbox" data-showpass> Show passwords</label><div class="row"><button class="btn main">Change password</button><span role="status" class="small"></span></div></form></section>
+  <section class="sheet"><h2>Backup</h2><p class="soft">You do not need this to change device. Use it to add practice from the downloaded copy of the app, or to keep a copy.</p>
+    <div class="row"><button class="btn" data-act="export">Save backup file</button><label class="btn">Load backup file<input type="file" id="file" accept=".json" hidden></label></div></section>` : `<section class="sheet" style="margin-top:0"><h1>Settings</h1>
     <div class="fields"><label>Name<input type="text" id="name" value="${esc(S.name)}" maxlength="30" autocomplete="off"></label>
     <label>Gmail for the score sheet (optional)<input type="email" id="email" value="${esc(S.email)}" autocomplete="off"></label></div>
     <p class="small soft">With a Gmail address, your scores from the old app appear in Progress, and each new score is also saved in the family Google Sheet. Without one, nothing leaves this device.${S.pending.length ? ` ${plural(S.pending.length, "score")} waiting to be sent.` : ""}</p>
     <div class="row"><button class="btn main" data-act="saveset">Save</button>${S.email ? `<button class="btn" data-act="import">Get scores from the sheet</button>` : ""}<span id="msg" role="status" class="small"></span></div></section>
   <section class="sheet"><h2>Backup</h2><p class="soft">Scores are kept in the Google Sheet when a Gmail is set. The coloured squares and the Fix my mistakes list are kept in this browser only. Save a backup file to move them to another device.</p>
-    <div class="row"><button class="btn" data-act="export">Save backup file</button><label class="btn">Load backup file<input type="file" id="file" accept=".json" hidden></label><button class="btn plain" data-act="reset">Erase all progress</button></div></section>
-  <section class="sheet"><h2>Questions left out</h2><p class="soft">These ${held.length} cannot be answered as written. Correct them in the questions folder, then delete their "hold" line.</p>
+    <div class="row"><button class="btn" data-act="export">Save backup file</button><label class="btn">Load backup file<input type="file" id="file" accept=".json" hidden></label><button class="btn plain" data-act="reset">Erase all progress</button></div></section>`) + `
+  <section class="sheet"><h2>Questions left out</h2><p class="soft">These ${held.length} cannot be answered as written${ACC ? ", so the app skips them." : '. Correct them in the questions folder, then delete their "hold" line.'}</p>
     ${held.map(q => `<p class="small"><b>${paperName(q.paper)}, question ${q.n}.</b> ${esc(q.hold)}</p>`).join("")}</section>`;
 }
 
@@ -308,6 +407,7 @@ const ACT = {
   saveset() { const e = $("#email").value.trim().toLowerCase(); if (e && !/^\S+@\S+\.\S+$/.test(e)) { $("#msg").textContent = "That email address looks incomplete."; return; } S.name = $("#name").value.trim(); S.email = e; save(); draw(true); $("#msg").textContent = "Saved."; if (e) return ACT.import(); },
   async import() { $("#msg").textContent = "Getting scores…"; try { const n = await importSheet(); $("#msg").textContent = n ? plural(n, "score") + " added to Progress." : "Saved. Your scores are up to date."; } catch (e) { $("#msg").textContent = "Could not reach the sheet. Check the internet connection and try again."; } },
   export() { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(S)], { type: "application/json" })); a.download = "math-olympiad-backup.json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); },
+  signout() { signOut(); },
   reset() { ask("Erase all progress?", "All scores, squares and mistakes on this device will be deleted. This cannot be undone.", "Erase", () => { const { name, email } = S; S = blank(); S.name = name; S.email = email; save(); go("home"); }); }
 };
 document.addEventListener("click", e => {
@@ -321,9 +421,10 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("change", async e => {
   const t = e.target;
-  if (t.dataset.opt) { S.opts[t.dataset.opt] = t.dataset.opt === "n" ? +t.value : t.value; save(); draw(true); const s = $(`[data-opt="${t.dataset.opt}"]`); if (s) s.focus(); }
+  if (t.dataset.showpass != null) for (const i of t.form.querySelectorAll("[id=pass],[id^=next]")) i.type = t.checked ? "text" : "password";
+  else if (t.dataset.opt) { S.opts[t.dataset.opt] = t.dataset.opt === "n" ? +t.value : t.value; save(); draw(true); const s = $(`[data-opt="${t.dataset.opt}"]`); if (s) s.focus(); }
   else if (t.name === "a" && S.active) { const A = S.active; if (A.mode === "mock") { A.ans[A.qs[A.i]] = +t.value; save(); draw(true); } else { choice = +t.value; draw(true); } const r = $(`.opts input[value="${t.value}"]`); if (r) r.focus({ preventScroll: true }); }
-  else if (t.id === "file" && t.files[0]) { try { const d = JSON.parse(await t.files[0].text()); if (!d.q || !Array.isArray(d.sessions)) throw 0; ask("Load this backup?", `It has ${plural(d.sessions.length, "session")}. It replaces the progress on this device.`, "Load backup", () => { S = Object.assign(blank(), d); save(); go("home"); }); } catch (x) { ask("That file did not work", "Choose the file named math-olympiad-backup.json that this app saved.", "OK", () => {}, "Close"); } t.value = ""; }
+  else if (t.id === "file" && t.files[0]) { try { const d = JSON.parse(await t.files[0].text()); if (!d.q || !Array.isArray(d.sessions)) throw 0; if (ACC) return ask("Add this backup?", `It has ${plural(d.sessions.length, "session")}. The ones you do not have yet are added to your scores.`, "Add to my scores", () => { adopt(d); go("progress"); sync(); }); ask("Load this backup?", `It has ${plural(d.sessions.length, "session")}. It replaces the progress on this device.`, "Load backup", () => { S = Object.assign(blank(), d, { pending: [] }); save(); go("home"); }); } catch (x) { ask("That file did not work", "Choose the file named math-olympiad-backup.json that this app saved.", "OK", () => {}, "Close"); } t.value = ""; }
 });
 document.addEventListener("keydown", e => { // A–E or 1–5 choose, Enter checks / goes on
   if (view !== "play" || !S.active || e.ctrlKey || e.metaKey || e.altKey || $("#ask").open || /^(SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
@@ -337,11 +438,15 @@ setInterval(() => {
   else if (view === "play" && !document.hidden && !A.done[A.qs[A.i]]) { A.secs++; if (A.secs % 5 === 0) save(); const c = $("#clock"); if (c) c.textContent = clock(A.secs); }
 }, 1000);
 addEventListener("hashchange", () => { choice = null; draw(); });
-addEventListener("online", sendPending);
+addEventListener("online", () => ACC ? sync() : sendPending());
 
 /* ---------- start ---------- */
 load();
-Promise.all(CONFIG.papers.map(p => new Promise(ok => { const s = document.createElement("script"); s.src = `questions/${p.id}.js`; s.onload = s.onerror = ok; document.head.append(s); }))).then(() => {
-  if (S.active && !S.active.qs.every(id => Q[id])) S.active = null;
-  draw(); if (S.email) syncHistory(); else sendPending();
+const questions = Promise.all(CONFIG.papers.map(p => new Promise(ok => { const s = document.createElement("script"); s.src = `questions/${p.id}.js`; s.onload = s.onerror = ok; document.head.append(s); })));
+const start = () => { if (S.active && !S.active.qs.every(id => Q[id])) S.active = null; draw(); syncHistory(); };
+const asked = signIn ? null : checkSignIn(), first = getItem(KEY + "-signin") == null && !S.sessions.length && asked;
+// a browser that is new here waits a moment for the answer; every other one opens straight away
+Promise.all([questions, first && Promise.race([first, new Promise(ok => setTimeout(ok, 4000))])]).then(() => {
+  if (getItem(KEY + "-signin") === "1") load();
+  start(); if (!signIn && asked) asked.then(on => { if (on && !signIn && !S.active) { load(); start(); } else if (!on) sendPending(); });
 });

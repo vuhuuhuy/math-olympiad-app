@@ -1,5 +1,12 @@
 # History
 
+## 27 December 2026: sign-in for each student
+
+- The app can ask for a username and password. It starts doing so by itself once the score sheet has its new script; until then it works as before.
+- Each student only gets their own scores. The check is made on Google's side.
+- Squares, Fix my mistakes and Look back now follow a student to any device.
+- Scores from the first app stay in the same History tab and are linked to the student's username.
+
 ## 27 December 2026: first website version
 
 - The app now runs as a plain website, so it opens without a wake-up wait.

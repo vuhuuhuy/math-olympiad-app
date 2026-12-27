@@ -7,4 +7,4 @@ This branch is the website. The first app (Streamlit) is on the `main` branch an
 - `questions/`: one file per paper
 - `images/`: pictures used in the questions
 
-Scores are saved to the same Google Sheet as the first app. See `HISTORY.md` for what changed in each version.
+Scores are saved to the same Google Sheet as the first app. Students and passwords are managed in that sheet, not here. See `HISTORY.md` for what changed in each version.
