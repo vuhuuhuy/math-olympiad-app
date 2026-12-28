@@ -126,5 +126,5 @@ dialog.wide{max-width:min(1280px,calc(100% - 24px));width:auto}dialog.wide img{d
 .fields.three{grid-template-columns:repeat(3,1fr);margin-bottom:4px}@media(max-width:720px){.fields.three{grid-template-columns:1fr}}
 .gate .lab .small{display:block;margin-top:4px;font-weight:400}
 .link{background:none;border:0;padding:8px 2px;font:inherit;color:var(--blue);text-decoration:underline;cursor:pointer}
-.nw{white-space:nowrap}.show-s{display:none}@media(max-width:720px){.tbl .show-s{display:block}.tbl .nw{white-space:normal}}
+.nw{white-space:nowrap}.show-s{display:none}@media(max-width:720px){.tbl .show-s{display:block}.tbl td{padding-right:8px}}
 .exam .left{color:#C4161C}

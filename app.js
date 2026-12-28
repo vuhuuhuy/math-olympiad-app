@@ -4,11 +4,18 @@ const Q = {}, PAPERS = {};
 function addPaper(id, list) { PAPERS[id] = list; for (const q of list) { q.id = id + "#" + q.n; q.paper = id; Q[q.id] = q; } }
 const TOPICS = ["Algebra & Word Problems", "Geometry & Spatial", "Number Theory & Arithmetic", "Counting & Probability", "Logic & Patterns"];
 const SHORT = { "Algebra & Word Problems": "Algebra", "Geometry & Spatial": "Geometry", "Number Theory & Arithmetic": "Numbers", "Counting & Probability": "Counting & Probability", "Logic & Patterns": "Logic & Patterns" };
-const levels = c => c.scoring === "kangaroo" ? { all: "All levels", 1: "Warm-up (3 points)", 2: "Medium (4 points)", 3: "Hard (5 points)" }
-  : { all: "All levels", 1: "Warm-up (questions 1–10)", 2: "Medium (questions 11–20)", 3: "Hard (questions 21–25)" };
+const levels = c => c.scoring === "kangaroo" ? { all: "All levels", 1: "Warm-up (first third), 1 point each", 2: "Medium (middle third), 2 points each", 3: "Hard (last third), 3 points each" }
+  : { all: "All levels", 1: "Warm-up (questions 1–10), 1 point each", 2: "Medium (questions 11–20), 2 points each", 3: "Hard (questions 21–25), 3 points each" };
 const L = "ABCDE";
 const level = q => { const [a, b] = (paperInfo(q.paper) || {}).parts || [10, 20]; return q.n <= a ? 1 : q.n <= b ? 2 : 3; };
 const worth = (c, q) => c.scoring === "kangaroo" ? level(q) + 2 : c.scoring === "sasmo" ? (q.n <= 15 ? 2 : 4) : 1;
+// practice points: 1, 2 or 3 by level, and each hint takes off a tenth. Mock tests keep the official scoring (worth).
+const earned = (q, r, h) => r === "no" ? 0 : level(q) * (1 - h / 10);
+function tally(s) { // {right, total, acc, pts, max, by: points per level}; null for scores of the old app
+  const l = (s.items || []).filter(x => Q[x[0]]); if (!l.length) return null;
+  const by = [0, 0, 0]; let max = 0; for (const [id, r, , h] of l) { by[level(Q[id]) - 1] += earned(Q[id], r, h); max += level(Q[id]); }
+  const right = l.filter(x => x[1] !== "no").length; return { right, total: l.length, acc: Math.round(right / l.length * 100), pts: Math.round(by.reduce((x, y) => x + y) * 10) / 10, max, by };
+}
 const comp = id => CONFIG.competitions.find(c => c.id === id) || CONFIG.competitions[0];
 const papersOf = c => CONFIG.papers.filter(p => p.comp === c && PAPERS[p.id]);
 const paperInfo = id => CONFIG.papers.find(p => p.id === id);
@@ -342,13 +349,13 @@ function play() {
   const wrong = tried.filter(i => L[i] !== q.answer), last = A.i === A.qs.length - 1;
   return `<section class="sheet" style="margin-top:0"><div class="bar"><h2>${esc(A.label)} practice</h2><span class="clock" id="clock">${clock(A.secs)}</span></div>
     <div class="dots">${A.qs.map((x, i) => `<span class="${A.done[x] ? A.res[x] : ""} ${i === A.i ? "now" : ""}">${i + 1}</span>`).join("")}</div></section>
-  <section class="sheet"><h2>Question ${A.i + 1}</h2>${body(q)}${options(q, { chosen: done ? null : choice, wrong, reveal: done, lock: done })}
+  <section class="sheet"><div class="bar"><h2>Question ${A.i + 1}</h2><span class="small soft">${LEVEL[level(q)]}, ${plural(level(q), "point")}</span></div>${body(q)}${options(q, { chosen: done ? null : choice, wrong, reveal: done, lock: done })}
     ${h ? `<div class="note hint"><h3>${md(q.idea, true)}</h3><ol class="md">${q.hints.slice(0, h).map(x => `<li>${md(x)}</li>`).join("")}</ol></div>` : ""}
-    <div aria-live="polite">${done ? (solved ? `<div class="note good"><h3>${first ? (h ? "Correct, with a hint" : "Correct!") : "You got there"}</h3>${first ? (h ? `This earns ${num(1 - h / 10)} points. It stays in Fix my mistakes until you solve it alone.` : "Solved on your own.") : "It stays in Fix my mistakes so you can solve it first time later."}</div>` : `<div class="note bad"><h3>The answer is ${q.answer}</h3>Read the solution, then find this one again in Fix my mistakes.</div>`)
+    <div aria-live="polite">${done ? (solved ? `<div class="note good"><h3>${first ? (h ? "Correct, with a hint" : "Correct!") : "You got there"}</h3>${first ? (h ? `This earns ${num(Math.round(earned(q, "ok", h) * 10) / 10)} of ${plural(level(q), "point")}. It stays in Fix my mistakes until you solve it alone.` : `Solved on your own: ${plural(level(q), "point")}.`) : "It stays in Fix my mistakes so you can solve it first time later."}</div>` : `<div class="note bad"><h3>The answer is ${q.answer}</h3>Read the solution, then find this one again in Fix my mistakes.</div>`)
       : wrong.length ? `<div class="note bad"><h3>Not yet</h3>Look at the question again${h < q.hints.length ? ", or take a hint" : ""}, and have another go.</div>` : ""}</div>
     ${done ? `${solution(q, `<p class="small soft">${q.topic}. From ${paperName(q.paper)}, question ${q.n}.</p>`)}
       <div class="foot"><span></span><button class="btn main" data-act="next">${last ? "See results" : "Next question"}</button></div>`
-    : `<div class="foot"><div class="row">${h < q.hints.length ? `<button class="btn" data-act="hint">${h ? "Next hint" : "Hint"}${wrong.length ? "" : " (−0.1 point)"}</button>` : ""}${wrong.length ? `<button class="btn plain" data-act="reveal">Show solution</button>` : ""}</div><button class="btn main" data-act="check" ${choice == null ? "disabled" : ""}>Check answer</button></div>`}
+    : `<div class="foot"><div class="row">${h < q.hints.length ? `<button class="btn" data-act="hint">${h ? "Next hint" : "Hint"}${wrong.length ? "" : ` (−${num(level(q) / 10)} point)`}</button>` : ""}${wrong.length ? `<button class="btn plain" data-act="reveal">Show solution</button>` : ""}</div><button class="btn main" data-act="check" ${choice == null ? "disabled" : ""}>Check answer</button></div>`}
   </section><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn plain" data-act="stop">Stop here</button></div>`;
 }
 
@@ -360,38 +367,44 @@ function review(s) {
 function result() {
   const s = shown != null ? S.sessions[shown] : S.sessions.filter(x => x.items).slice(-1)[0]; if (!s || !s.items) return home();
   const c = comp(s.comp), wrong = s.items.filter(x => x[1] === "no").length, none = s.items.filter(x => x[2] == null).length, prev = S.sessions.filter(x => x !== s && x.t < s.t && x.mode === "mock" && x.paper === s.paper && !x.old).slice(-1)[0];
-  const lines = [`${s.right} of ${s.total} correct`, `${longTime(s.secs)}`]; if (s.hints) lines.push(plural(s.hints, "hint") + " used"); if (none) lines.push(none + " left blank");
+  const T = tally(s) || { pts: s.pts, max: s.max }, lines = [`${s.right} of ${s.total} correct (${Math.round(s.right / s.total * 100)}%)`, `${longTime(s.secs)}`]; if (s.hints) lines.push(plural(s.hints, "hint") + " used"); if (none) lines.push(none + " left blank");
   return `<section class="sheet" style="margin-top:0"><h1>${s.mode === "mock" ? "Mock test " + paperName(s.paper) : esc(s.label) + " practice"}</h1>
-    <div class="score"><b>${num(s.pts)}</b><span class="soft">out of ${s.max} points</span></div><p>${lines.join(", ")}.</p>
+    <div class="score"><b>${num(s.mode === "mock" ? s.pts : T.pts)}</b><span class="soft">out of ${s.mode === "mock" ? s.max : T.max} points</span></div><p>${lines.join(", ")}.</p>
     ${s.mode === "mock" && c.scoring === "sasmo" ? `<p class="small soft">SASMO scoring: everyone starts with 15 points. Questions 1–15 give 2, or lose 1 if wrong. Questions 16–25 give 4.</p>` : s.mode === "mock" && c.scoring === "kangaroo" ? `<p class="small soft">Kangaroo scoring: the easy questions give 3 points, the middle ones 4 and the hard ones 5. Nothing is taken away for a wrong answer.</p>` : ""}
     ${s.mode === "mock" && prev ? `<p>Last time on this paper: ${num(prev.pts)} points.</p>` : ""}
     <div class="row">${mistakes(s.comp).length ? `<button class="btn main" data-act="fix">Fix my mistakes</button>` : ""}<button class="btn" data-go="home">Home</button></div></section>
   <section class="sheet"><div class="bar"><h2>Look back</h2>${wrong && wrong < s.items.length ? `<div class="tabs"><button data-show="all" aria-pressed="true">All</button><button data-show="no" aria-pressed="false">Missed (${wrong})</button></div>` : ""}</div><div style="margin-top:14px" id="rv">${review(s)}</div></section>`;
 }
 
-function chart(list) {
+const TINT = ["#A9BDF0", "#4A6BD8", "#1C2C6B"]; // warm-up, medium, hard
+function chart(list) { // accuracy above, points below, on the same dates
   if (list.length < 2) return "";
-  const slim = innerWidth <= 720, W = slim ? 460 : 860, H = 250, l = 44, b = 48, x = i => l + 8 + i * (W - l - 24) / (list.length - 1), y = p => 12 + (100 - p) * (H - b - 12) / 100, pct = s => Math.max(0, s.pts / s.max * 100), tip = s => `<title>${day(s.t, true)}: ${num(s.pts)}/${s.max}</title>`;
+  const slim = innerWidth <= 720, W = slim ? 460 : 860, l = 44, top = 14, h1 = 176, base = 306, h2 = 72, H = 354, step = (W - l - 44) / (list.length - 1), x = i => l + 18 + i * step, y = p => top + (100 - p) * h1 / 100;
+  const t = list.map(tally), val = list.map((s, i) => t[i] ? t[i].right / t[i].total * 100 : Math.max(0, s.pts / s.max * 100)), pts = list.map((s, i) => t[i] && s.mode !== "mock" ? t[i].pts : 0), most = Math.max(...pts, 1), w = Math.min(26, step * .62);
+  const line = (keep, color, dash) => { const at = list.map((s, i) => i).filter(i => !!t[i] === keep); return at.length > 1 ? `<polyline fill="none" stroke="${color}" stroke-width="2.5" ${dash} points="${at.map(i => x(i).toFixed(1) + "," + y(val[i]).toFixed(1)).join(" ")}"/>` : ""; };
+  const tip = (s, i) => `<title>${day(s.t, true)}: ${t[i] ? `${t[i].right} of ${t[i].total} right, ${s.mode === "mock" ? num(s.pts) + "/" + s.max : num(t[i].pts) + " of " + t[i].max} points` : num(s.pts) + "/" + s.max + " in the old app"}</title>`;
   // one date for each day, under the middle of that day's points; the month goes below where it starts
   const days = []; list.forEach((s, i) => { const k = new Date(s.t).toDateString(), d = days[days.length - 1]; if (d && d.k === k) d.to = i; else days.push({ k, t: new Date(s.t), from: i, to: i }); });
   let month = "", last = -99; const dates = days.map(d => {
-    const at = (x(d.from) + x(d.to)) / 2, m = day(d.t).replace(/^\d+ /, ""), first = m !== month; if (!first && at - last < 20) return ""; month = m; last = at;
+    const at = (x(d.from) + x(d.to)) / 2, m = day(d.t).replace(/^\d+ /, ""), first = m !== month; if (!first && at - last < (slim ? 17 : 20)) return ""; month = m; last = at;
     return `<text x="${at.toFixed(1)}" y="${H - 26}" text-anchor="middle">${d.t.getDate()}</text>${first ? `<text x="${at.toFixed(1)}" y="${H - 7}" text-anchor="middle" font-weight="600">${m}</text>` : ""}`;
   }).join("");
-  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Score of the last ${list.length} sessions, ${day(list[0].t)} to ${day(list[list.length - 1].t)}">${[0, 25, 50, 75, 100].map(p => `<path d="M${l} ${y(p)}H${W - 8}" stroke="#CBD9EF"/><text x="${l - 8}" y="${y(p) + 5}" text-anchor="end" font-size="14" fill="#55608A">${p}%</text>`).join("")}
-  <polyline fill="none" stroke="#1C2C6B" stroke-width="2.5" points="${list.map((s, i) => x(i).toFixed(1) + "," + y(pct(s)).toFixed(1)).join(" ")}"/>${list.map((s, i) => s.mode === "mock" ? `<rect x="${x(i) - 7}" y="${y(pct(s)) - 7}" width="14" height="14" fill="#2B50C8">${tip(s)}</rect>` : `<circle cx="${x(i)}" cy="${y(pct(s))}" r="5.5" fill="#fff" stroke="#1C2C6B" stroke-width="2.5">${tip(s)}</circle>`).join("")}
-  <g font-size="14" fill="#55608A">${dates}</g></svg>
-  <div class="key"><span><i style="border-radius:50%;border:2.5px solid #1C2C6B"></i>Practice</span><span><i style="background:#2B50C8"></i>Mock test</span></div>`;
+  const bars = list.map((s, i) => { if (!pts[i]) return ""; let up = base; return `<g>${tip(s, i)}${t[i].by.map((p, k) => { const h = p / most * h2; if (!h) return ""; up -= h; return `<rect x="${(x(i) - w / 2).toFixed(1)}" y="${up.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="${TINT[k]}"/>`; }).join("")}<text x="${x(i).toFixed(1)}" y="${(up - 5).toFixed(1)}" text-anchor="middle" font-size="${slim ? 12 : 13}" fill="#1F2747">${slim ? Math.round(pts[i]) : num(pts[i])}</text></g>`; }).join("");
+  const some = f => list.some((s, i) => f(s, i)), key = (on, css, name) => on ? `<span><i style="${css}"></i>${name}</span>` : "";
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Accuracy and points of the last ${list.length} sessions, ${day(list[0].t)} to ${day(list[list.length - 1].t)}">${[0, 25, 50, 75, 100].map(p => `<path d="M${l} ${y(p)}H${W - 8}" stroke="#CBD9EF"/><text x="${l - 8}" y="${y(p) + 5}" text-anchor="end" font-size="14" fill="#55608A">${p}%</text>`).join("")}
+  ${line(false, "#A3ADC9", 'stroke-dasharray="5 5"')}${line(true, "#1C2C6B", "")}${list.map((s, i) => s.mode === "mock" ? `<rect x="${x(i) - 7}" y="${y(val[i]) - 7}" width="14" height="14" fill="#14866A">${tip(s, i)}</rect>` : `<circle cx="${x(i)}" cy="${y(val[i])}" r="5.5" fill="#fff" stroke="${t[i] ? "#1C2C6B" : "#A3ADC9"}" stroke-width="2.5">${tip(s, i)}</circle>`).join("")}
+  <path d="M${l} ${base}H${W - 8}" stroke="#CBD9EF"/><text x="${l - 8}" y="${base}" text-anchor="end" font-size="14" fill="#55608A">Pts</text>${bars}<g font-size="14" fill="#55608A">${dates}</g></svg>
+  <div class="key">${key(some((s, i) => t[i] && s.mode !== "mock"), "border-radius:50%;border:2.5px solid #1C2C6B", "Accuracy")}${key(some(s => s.mode === "mock"), "background:#14866A", "Mock test accuracy")}${key(some((s, i) => !t[i]), "border-radius:50%;border:2.5px solid #A3ADC9", "Old app score")}${["Warm-up", "Medium", "Hard"].map((n, k) => key(some((s, i) => pts[i] && t[i].by[k]), "background:" + TINT[k], n + " points")).join("")}</div>`;
 }
-// what the table says about a session: [kind, topic, level]; "–" where the first app did not record it
+// what the table says about a session: [topic, level]; "–" where the first app did not record it
 const LEVEL = { all: "All levels", 1: "Warm-up", 2: "Medium", 3: "Hard" };
 function about(s) {
   const qs = (s.items || []).map(x => Q[x[0]]).filter(Boolean), one = f => qs.length && qs.every(q => f(q) === f(qs[0])) ? f(qs[0]) : null;
-  if (s.mode === "mock") return ["Mock " + (s.paper ? paperInfo(s.paper).name : esc(s.label)), "All topics", "Full paper"];
+  if (s.mode === "mock") return ["Mock " + (s.paper ? paperInfo(s.paper).name : esc(s.label)), "Full paper"];
   const chosen = s.label.replace(/^.*\((.+)\)$/, "$1"), kind = ["Fix my mistakes", "One question"].includes(chosen) ? chosen : "Practice", topic = one(q => q.topic);
   const name = kind === "Practice" && chosen === "Weakness Focus" ? "Weakest topics" : topic ? SHORT[topic] : qs.length || chosen === "Mixed" ? "Mixed" : Object.values(SHORT).includes(chosen) ? chosen : "–";
   const band = s.level && s.level !== "all" ? s.level : s.level ? null : qs.length === 1 || qs.length >= 5 ? one(level) : null; // sets saved before levels were kept: read it from the questions
-  return [kind, name, band ? LEVEL[band] : qs.length ? "All levels" : "–"];
+  return [kind === "Practice" ? name : kind, band ? LEVEL[band] : qs.length ? "All levels" : "–"];
 }
 const day = (t, y) => new Date(t).toLocaleDateString("en-GB", y ? { day: "numeric", month: "short", year: "numeric" } : { day: "numeric", month: "short" });
 let allRows = false;
@@ -401,9 +414,11 @@ function progress() {
   return `<section class="sheet" style="margin-top:0"><h1>Topics</h1><p class="soft small" style="margin-top:4px">From your last 20 questions in each topic.</p>
     ${st.map(x => `<div class="topic"><span>${x.t}</span><div class="track"><i class="${x.pct >= 70 ? "" : x.pct >= 50 ? "mid" : "low"}" style="width:${x.pct || 0}%"></i></div><span class="small">${x.n ? `${x.pct}% <span class="soft">(${x.ok} of ${x.n})</span>` : '<span class="soft">Not tried</span>'}</span></div>`).join("")}</section>
   <section class="sheet"><div class="bar"><h2>${c.name} scores</h2><div class="tabs" role="group" aria-label="Competition">${CONFIG.competitions.map(x => `<button data-comp="${x.id}" aria-pressed="${x.id === c.id}">${x.name}</button>`).join("")}</div></div>
-    ${list.length ? (() => { const full = list.filter((s) => s.max > 1), l = (full.length ? full : list).slice(-10), avg = l.reduce((n, s) => n + Math.max(0, s.pts) / s.max, 0) / l.length; return `<p style="margin-top:10px">${plural(list.length, "session")} since ${day(list[0].t, true)}. Average of the last ${l.length}: <b>${Math.round(avg * 100)}%</b>.</p>`; })() : ""}
+    ${list.length ? (() => { const kept = list.map(tally).filter(Boolean), l = kept.slice(-10), sum = (k, z) => z.reduce((n, x) => n + x[k], 0), won = list.filter(s => s.mode !== "mock").map(tally).filter(Boolean);
+      return `<p style="margin-top:10px">${plural(list.length, "session")} since ${day(list[0].t, true)}.${l.length ? ` Accuracy in the last ${l.length > 1 ? l.length : "one"}: <b>${Math.round(sum("right", l) / sum("total", l) * 100)}%</b>.${won.length ? ` Practice points so far: <b>${num(Math.round(sum("pts", won) * 10) / 10)}</b>.` : ""}` : ""}</p>`; })() : ""}
     ${chart(list.filter((s) => s.max > 1).slice(-20))}
-    ${list.length ? `<div class="scroll" style="margin-top:16px"><table class="tbl"><tr><th>Date</th><th>Session</th><th class="hide-s">Topic</th><th class="hide-s">Level</th><th class="n">Score</th><th class="n hide-s">Time</th><th class="n hide-s">Hints</th><th></th></tr>${list.slice().reverse().slice(0, allRows ? 9999 : 20).map(s => { const [kind, topic, level] = about(s); return `<tr><td class="nw">${day(s.t, true)}</td><td>${kind}<span class="show-s small soft">${[topic, level].filter(x => x !== "–").join(", ")}</span></td><td class="hide-s">${topic}</td><td class="hide-s nw">${level}</td><td class="n">${num(s.pts)}/${s.max}</td><td class="n hide-s">${s.secs ? clock(s.secs) : "–"}</td><td class="n hide-s">${s.hints ?? "–"}</td><td class="n">${s.items ? `<button class="btn plain" style="min-height:32px;padding:2px 4px" data-see="${S.sessions.indexOf(s)}">Look back</button>` : ""}</td></tr>`; }).join("")}</table></div>${list.length > 20 && !allRows ? `<button class="btn" data-act="all" style="margin-top:14px">Show all ${list.length} sessions</button>` : ""}` : `<p style="margin-top:14px">No ${c.name} sessions yet.</p>`}</section>`;
+    ${list.length ? `<div class="scroll" style="margin-top:16px"><table class="tbl"><tr><th>Date</th><th>Topic</th><th class="hide-s">Level</th><th class="n">Accuracy</th><th class="n">Points</th><th class="n hide-s">Time</th><th class="n hide-s">Hints</th><th></th></tr>${list.slice().reverse().slice(0, allRows ? 9999 : 20).map(s => { const [topic, lev] = about(s), T = tally(s); return `<tr><td class="nw">${day(s.t)}<span class="hide-s"> ${new Date(s.t).getFullYear()}</span></td><td>${topic}<span class="show-s small soft">${lev === "–" ? "" : lev}</span></td><td class="hide-s nw">${lev}</td><td class="n">${T ? T.acc + "%" : "–"}</td><td class="n">${T && s.mode !== "mock" ? `${num(T.pts)}<span class="soft"> of ${T.max}</span>` : T ? `${num(s.pts)}<span class="soft"> of ${s.max}</span>` : `<span class="soft">${num(s.pts)}/${s.max}</span>`}</td><td class="n hide-s">${s.secs ? clock(s.secs) : "–"}</td><td class="n hide-s">${s.hints ?? "–"}</td><td class="n">${s.items ? `<button class="btn plain" style="min-height:32px;padding:2px 4px" data-see="${S.sessions.indexOf(s)}"><span>Look<span class="hide-s"> back</span></span></button>` : ""}</td></tr>`; }).join("")}</table></div>${list.length > 20 && !allRows ? `<button class="btn" data-act="all" style="margin-top:14px">Show all ${list.length} sessions</button>` : ""}
+    <p class="small soft" style="margin:14px 0 0">Practice points: Warm-up 1, Medium 2, Hard 3 for each question. Each hint takes off a tenth. Mock tests use the real competition scoring.${list.some(s => !s.items) ? " Grey scores come from the old app, which did not keep the questions, so they have no accuracy or level." : ""}</p>` : `<p style="margin-top:14px">No ${c.name} sessions yet.</p>`}</section>`;
 }
 function settings() {
   const held = CONFIG.papers.flatMap(p => (PAPERS[p.id] || []).filter(q => q.hold));
