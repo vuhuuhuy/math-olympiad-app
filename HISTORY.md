@@ -3,7 +3,7 @@
 ## 28 December 2026: points by level
 
 - Practice points: 1 for a Warm-up question, 2 for Medium, 3 for Hard. Each hint takes off a tenth. Mock tests keep the official scoring.
-- The chart shows accuracy as a line and points as bars, coloured by level. Old app scores are grey.
+- The chart shows accuracy as a line and points per 10 questions as bars, coloured by level, so sets of any length can be compared. Old app scores are grey.
 - The score table shows Accuracy and Points in place of Session and Score.
 
 ## 28 December 2026: clearer Progress page
