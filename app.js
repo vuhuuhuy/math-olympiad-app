@@ -81,7 +81,7 @@ function topicStats() {
 function weakTopics() { const s = topicStats().filter(x => x.n >= 3).sort((a, b) => a.pct - b.pct); return s.slice(0, s.length > 2 ? 2 : 1).filter(x => x.pct < 100).map(x => x.t); }
 
 /* ---------- sessions ---------- */
-function startPractice(ids, label) { S.active = { mode: "practice", comp: S.comp, label, qs: ids, i: 0, res: {}, tried: {}, hints: {}, done: {}, secs: 0 }; save(); go("play"); }
+function startPractice(ids, label, level) { S.active = { mode: "practice", comp: S.comp, label, level, qs: ids, i: 0, res: {}, tried: {}, hints: {}, done: {}, secs: 0 }; save(); go("play"); }
 function startMock(id) {
   const c = comp(paperInfo(id).comp), qs = PAPERS[id].filter(q => !q.hold).map(q => q.id);
   S.active = { mode: "mock", comp: c.id, paper: id, qs, i: 0, ans: {}, flag: {}, start: Date.now(), end: Date.now() + c.minutes * 60000 }; save(); go("play");
@@ -95,7 +95,7 @@ function finishPractice() {
   const A = S.active, items = A.qs.filter(id => A.res[id]).map(id => [id, A.res[id], A.tried[id][0], A.hints[id] || 0]);
   if (!items.length) { S.active = null; save(); return go("home"); }
   const pts = Math.round(items.reduce((s, x) => s + (x[1] === "no" ? 0 : 1 - x[3] / 10), 0) * 10) / 10;
-  closeSession({ mode: "practice", comp: A.comp, label: A.label, items, right: items.filter(x => x[1] !== "no").length, total: items.length, pts, max: items.length, hints: items.reduce((s, x) => s + x[3], 0), secs: A.secs });
+  closeSession({ mode: "practice", comp: A.comp, label: A.label, level: A.level, items, right: items.filter(x => x[1] !== "no").length, total: items.length, pts, max: items.length, hints: items.reduce((s, x) => s + x[3], 0), secs: A.secs });
 }
 function finishMock() {
   const A = S.active, c = comp(A.comp), secs = Math.min(Date.now(), A.end) - A.start;
@@ -117,7 +117,7 @@ function sheetRow(s) {
   const d = new Date(s.t), p = n => String(n).padStart(2, "0"), c = s.comp;
   const row = { action: "log_score", date: `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`, email: S.email,
     type: s.mode === "mock" ? `Mock Test - ${c} ${s.paper.replace(/^.*-/, "")}` : `Practice Mode - ${c} (${s.label})`, results: `'${num(s.pts)}/${s.max}`, duration: longTime(s.secs), hints: s.hints };
-  if (ACC) { delete row.action; delete row.email; row.results = row.results.slice(1); row.key = "t" + s.t; row.details = JSON.stringify({ m: s.mode, c, p: s.paper, l: s.label, i: s.items }); }
+  if (ACC) { delete row.action; delete row.email; row.results = row.results.slice(1); row.key = "t" + s.t; row.details = JSON.stringify({ m: s.mode, c, p: s.paper, l: s.label, v: s.level, i: s.items }); }
   return row;
 }
 let sending = false;
@@ -149,7 +149,7 @@ function addRows(rows) { // sheet rows -> sessions; returns how many are new her
     if (same && (same.items || !items.length)) continue;
     const type = String(g.type || ""), k = CONFIG.competitions.find(c => type.includes(c.id)) || CONFIG.competitions[0], dur = String(g.duration || ""), min = dur.match(/(\d+) min/), sec = dur.match(/(\d+) sec/);
     const s = { t, old: true, mode: type.startsWith("Mock") ? "mock" : "practice", comp: k.id, label: type.replace(/^.*?- /, ""), pts: +m[1], max: +m[2], right: null, total: +m[2], hints: g.hints == null || g.hints === "" ? null : +g.hints || 0, secs: (min ? +min[1] * 60 : 0) + (sec ? +sec[1] : 0) };
-    if (items.length) { delete s.old; Object.assign(s, { items, right: items.filter(x => x[1] !== "no").length, total: items.length, label: String(d.l || "Practice") }); if (paperInfo(d.p)) s.paper = d.p; else if (s.mode === "mock") delete s.items; squares = true; }
+    if (items.length) { delete s.old; Object.assign(s, { items, right: items.filter(x => x[1] !== "no").length, total: items.length, label: String(d.l || "Practice"), level: ["all", "1", "2", "3"].includes(String(d.v)) ? String(d.v) : undefined }); if (paperInfo(d.p)) s.paper = d.p; else if (s.mode === "mock") delete s.items; squares = true; }
     if (same) Object.assign(same, s); else { S.sessions.push(s); added++; }
   }
   S.sessions.sort((x, y) => x.t - y.t); if (squares) redoSquares(); save(); return added;
@@ -371,11 +371,27 @@ function result() {
 
 function chart(list) {
   if (list.length < 2) return "";
-  const W = 860, H = 230, l = 44, b = 28, x = i => l + i * (W - l - 16) / (list.length - 1), y = p => 12 + (100 - p) * (H - b - 12) / 100, pct = s => Math.max(0, s.pts / s.max * 100);
-  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Score of the last ${list.length} sessions">${[0, 25, 50, 75, 100].map(p => `<path d="M${l} ${y(p)}H${W - 16}" stroke="#CBD9EF"/><text x="${l - 8}" y="${y(p) + 5}" text-anchor="end" font-size="14" fill="#55608A">${p}%</text>`).join("")}
-  <polyline fill="none" stroke="#1C2C6B" stroke-width="2.5" points="${list.map((s, i) => x(i).toFixed(1) + "," + y(pct(s)).toFixed(1)).join(" ")}"/>${list.map((s, i) => s.mode === "mock" ? `<rect x="${x(i) - 7}" y="${y(pct(s)) - 7}" width="14" height="14" fill="#2B50C8"><title>${num(s.pts)}/${s.max}</title></rect>` : `<circle cx="${x(i)}" cy="${y(pct(s))}" r="5.5" fill="#fff" stroke="#1C2C6B" stroke-width="2.5"><title>${num(s.pts)}/${s.max}</title></circle>`).join("")}
-  <text x="${l}" y="${H - 4}" font-size="14" fill="#55608A">${day(list[0].t)}</text><text x="${W - 16}" y="${H - 4}" text-anchor="end" font-size="14" fill="#55608A">${day(list[list.length - 1].t)}</text></svg>
+  const slim = innerWidth <= 720, W = slim ? 460 : 860, H = 250, l = 44, b = 48, x = i => l + 8 + i * (W - l - 24) / (list.length - 1), y = p => 12 + (100 - p) * (H - b - 12) / 100, pct = s => Math.max(0, s.pts / s.max * 100), tip = s => `<title>${day(s.t, true)}: ${num(s.pts)}/${s.max}</title>`;
+  // one date for each day, under the middle of that day's points; the month goes below where it starts
+  const days = []; list.forEach((s, i) => { const k = new Date(s.t).toDateString(), d = days[days.length - 1]; if (d && d.k === k) d.to = i; else days.push({ k, t: new Date(s.t), from: i, to: i }); });
+  let month = "", last = -99; const dates = days.map(d => {
+    const at = (x(d.from) + x(d.to)) / 2, m = day(d.t).replace(/^\d+ /, ""), first = m !== month; if (!first && at - last < 20) return ""; month = m; last = at;
+    return `<text x="${at.toFixed(1)}" y="${H - 26}" text-anchor="middle">${d.t.getDate()}</text>${first ? `<text x="${at.toFixed(1)}" y="${H - 7}" text-anchor="middle" font-weight="600">${m}</text>` : ""}`;
+  }).join("");
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Score of the last ${list.length} sessions, ${day(list[0].t)} to ${day(list[list.length - 1].t)}">${[0, 25, 50, 75, 100].map(p => `<path d="M${l} ${y(p)}H${W - 8}" stroke="#CBD9EF"/><text x="${l - 8}" y="${y(p) + 5}" text-anchor="end" font-size="14" fill="#55608A">${p}%</text>`).join("")}
+  <polyline fill="none" stroke="#1C2C6B" stroke-width="2.5" points="${list.map((s, i) => x(i).toFixed(1) + "," + y(pct(s)).toFixed(1)).join(" ")}"/>${list.map((s, i) => s.mode === "mock" ? `<rect x="${x(i) - 7}" y="${y(pct(s)) - 7}" width="14" height="14" fill="#2B50C8">${tip(s)}</rect>` : `<circle cx="${x(i)}" cy="${y(pct(s))}" r="5.5" fill="#fff" stroke="#1C2C6B" stroke-width="2.5">${tip(s)}</circle>`).join("")}
+  <g font-size="14" fill="#55608A">${dates}</g></svg>
   <div class="key"><span><i style="border-radius:50%;border:2.5px solid #1C2C6B"></i>Practice</span><span><i style="background:#2B50C8"></i>Mock test</span></div>`;
+}
+// what the table says about a session: [kind, topic, level]; "–" where the first app did not record it
+const LEVEL = { all: "All levels", 1: "Warm-up", 2: "Medium", 3: "Hard" };
+function about(s) {
+  const qs = (s.items || []).map(x => Q[x[0]]).filter(Boolean), one = f => qs.length && qs.every(q => f(q) === f(qs[0])) ? f(qs[0]) : null;
+  if (s.mode === "mock") return ["Mock " + (s.paper ? paperInfo(s.paper).name : esc(s.label)), "All topics", "Full paper"];
+  const chosen = s.label.replace(/^.*\((.+)\)$/, "$1"), kind = ["Fix my mistakes", "One question"].includes(chosen) ? chosen : "Practice", topic = one(q => q.topic);
+  const name = kind === "Practice" && chosen === "Weakness Focus" ? "Weakest topics" : topic ? SHORT[topic] : qs.length || chosen === "Mixed" ? "Mixed" : Object.values(SHORT).includes(chosen) ? chosen : "–";
+  const band = s.level && s.level !== "all" ? s.level : s.level ? null : qs.length === 1 || qs.length >= 5 ? one(level) : null; // sets saved before levels were kept: read it from the questions
+  return [kind, name, band ? LEVEL[band] : qs.length ? "All levels" : "–"];
 }
 const day = (t, y) => new Date(t).toLocaleDateString("en-GB", y ? { day: "numeric", month: "short", year: "numeric" } : { day: "numeric", month: "short" });
 let allRows = false;
@@ -387,7 +403,7 @@ function progress() {
   <section class="sheet"><div class="bar"><h2>${c.name} scores</h2><div class="tabs" role="group" aria-label="Competition">${CONFIG.competitions.map(x => `<button data-comp="${x.id}" aria-pressed="${x.id === c.id}">${x.name}</button>`).join("")}</div></div>
     ${list.length ? (() => { const full = list.filter((s) => s.max > 1), l = (full.length ? full : list).slice(-10), avg = l.reduce((n, s) => n + Math.max(0, s.pts) / s.max, 0) / l.length; return `<p style="margin-top:10px">${plural(list.length, "session")} since ${day(list[0].t, true)}. Average of the last ${l.length}: <b>${Math.round(avg * 100)}%</b>.</p>`; })() : ""}
     ${chart(list.filter((s) => s.max > 1).slice(-20))}
-    ${list.length ? `<div class="scroll" style="margin-top:16px"><table class="tbl"><tr><th>Date</th><th>Session</th><th class="n">Score</th><th class="n hide-s">Time</th><th class="n hide-s">Hints</th><th></th></tr>${list.slice().reverse().slice(0, allRows ? 9999 : 20).map(s => `<tr><td>${day(s.t, true)}</td><td>${s.mode === "mock" ? "Mock " + (s.paper ? paperInfo(s.paper).name : esc(s.label)) : esc(s.label)}</td><td class="n">${num(s.pts)}/${s.max}</td><td class="n hide-s">${s.secs ? clock(s.secs) : "–"}</td><td class="n hide-s">${s.hints ?? "–"}</td><td class="n">${s.items ? `<button class="btn plain" style="min-height:32px;padding:2px 4px" data-see="${S.sessions.indexOf(s)}">Look back</button>` : ""}</td></tr>`).join("")}</table></div>${list.length > 20 && !allRows ? `<button class="btn" data-act="all" style="margin-top:14px">Show all ${list.length} sessions</button>` : ""}` : `<p style="margin-top:14px">No ${c.name} sessions yet.</p>`}</section>`;
+    ${list.length ? `<div class="scroll" style="margin-top:16px"><table class="tbl"><tr><th>Date</th><th>Session</th><th class="hide-s">Topic</th><th class="hide-s">Level</th><th class="n">Score</th><th class="n hide-s">Time</th><th class="n hide-s">Hints</th><th></th></tr>${list.slice().reverse().slice(0, allRows ? 9999 : 20).map(s => { const [kind, topic, level] = about(s); return `<tr><td class="nw">${day(s.t, true)}</td><td>${kind}<span class="show-s small soft">${[topic, level].filter(x => x !== "–").join(", ")}</span></td><td class="hide-s">${topic}</td><td class="hide-s nw">${level}</td><td class="n">${num(s.pts)}/${s.max}</td><td class="n hide-s">${s.secs ? clock(s.secs) : "–"}</td><td class="n hide-s">${s.hints ?? "–"}</td><td class="n">${s.items ? `<button class="btn plain" style="min-height:32px;padding:2px 4px" data-see="${S.sessions.indexOf(s)}">Look back</button>` : ""}</td></tr>`; }).join("")}</table></div>${list.length > 20 && !allRows ? `<button class="btn" data-act="all" style="margin-top:14px">Show all ${list.length} sessions</button>` : ""}` : `<p style="margin-top:14px">No ${c.name} sessions yet.</p>`}</section>`;
 }
 function settings() {
   const held = CONFIG.papers.flatMap(p => (PAPERS[p.id] || []).filter(q => q.hold));
@@ -418,7 +434,7 @@ function keepOpenSet() { const A = S.active, items = A.qs.filter(id => A.res[id]
 function settle(id) { const A = S.active; A.done[id] = true; }
 const ACT = {
   all() { allRows = true; draw(true); },
-  practice() { guard(() => startPractice(pick(S.comp, S.opts), S.opts.topic === "mix" ? "Mixed" : S.opts.topic === "weak" ? "Weakness Focus" : SHORT[S.opts.topic])); },
+  practice() { guard(() => startPractice(pick(S.comp, S.opts), S.opts.topic === "mix" ? "Mixed" : S.opts.topic === "weak" ? "Weakness Focus" : SHORT[S.opts.topic], S.opts.level)); },
   fix() { guard(() => { const l = mistakes(S.comp).slice(0, 10); if (l.length) startPractice(l, "Fix my mistakes"); }); },
   mock() { const id = $("#paper").value, p = paperInfo(id), n = PAPERS[id].filter(q => !q.hold).length; guard(() => ask(`Start ${paperName(id)}?`, `${n} questions in ${comp(p.comp).minutes} minutes. The clock keeps running if you close the page. Get paper and a pencil first.`, "Start the clock", () => startMock(id), "Not yet")); },
   check() {

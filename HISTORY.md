@@ -1,5 +1,10 @@
 # History
 
+## 28 December 2026: clearer Progress page
+
+- The chart shows the date of every practice day.
+- The score table has Topic and Level columns. New sets keep the topic and level that were chosen.
+
 ## 27 December 2026: friends can create their own account
 
 - An invitation link opens a sign-up page: nickname, username and password. No email is asked for.
