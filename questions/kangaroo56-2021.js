@@ -47,13 +47,7 @@ addPaper("kangaroo56-2021", [
  "n": 3,
  "topic": "Logic & Patterns",
  "q": "In the square on the left you can see the digits from 1 to 9. A number is made by starting at the star, following the line and writing down the digits along the line. For example, the line on the right gives the number 42685. Which of the lines below gives the greatest number?",
- "options": [
-  "",
-  "",
-  "",
-  "",
-  ""
- ],
+ "options": ["Line (A)", "Line (B)", "Line (C)", "Line (D)", "Line (E)"],
  "answer": "E",
  "solution": "The numbers are A $15786$, B $98542$, C $26847$, D $65742$ and E $98651$. The greatest is E.",
  "idea": "The first digit matters most",
@@ -69,13 +63,7 @@ addPaper("kangaroo56-2021", [
  "n": 4,
  "topic": "Geometry & Spatial",
  "q": "Which of the solid shapes can be made with these 6 bricks?",
- "options": [
-  "",
-  "",
-  "",
-  "",
-  ""
- ],
+ "options": ["Shape (A)", "Shape (B)", "Shape (C)", "Shape (D)", "Shape (E)"],
  "answer": "D",
  "solution": "In each picture, find the bricks from the faces you see. Only solid D can be built with exactly $2$ white and $4$ grey bricks.",
  "idea": "Count the white bricks",
@@ -135,13 +123,7 @@ addPaper("kangaroo56-2021", [
  "n": 7,
  "topic": "Logic & Patterns",
  "q": "The 5 figures on the grid can only move in the directions shown by the black arrows. Which figure can leave through gate G?",
- "options": [
-  "A",
-  "B",
-  "C",
-  "D",
-  "E"
- ],
+ "options": ["Figure A", "Figure B", "Figure C", "Figure D", "Figure E"],
  "answer": "B",
  "solution": "A figure can leave only if it can pass the gate step by step, using the four directions. When you try them, only figure B can get through.",
  "idea": "Compare width and gap",
@@ -199,13 +181,7 @@ addPaper("kangaroo56-2021", [
  "n": 10,
  "topic": "Geometry & Spatial",
  "q": "There is a square with line segments drawn inside it. The segments are drawn from the vertices or from the midpoints of other segments. In which picture is $\\frac{1}{8}$ of the large square coloured?",
- "options": [
-  "",
-  "",
-  "",
-  "",
-  ""
- ],
+ "options": ["Picture (A)", "Picture (B)", "Picture (C)", "Picture (D)", "Picture (E)"],
  "answer": "D",
  "solution": "A quarter of the large square is the square at the top right. The triangle in D is half of that quarter, so it is $\\frac{1}{8}$. (C and E are $\\frac{1}{4}$, and A and B are smaller than $\\frac{1}{8}$.)",
  "idea": "Halve again and again",
@@ -263,13 +239,7 @@ addPaper("kangaroo56-2021", [
  "n": 13,
  "topic": "Logic & Patterns",
  "q": "Rosa wants to start at the arrow, follow the line, and get out at the other arrow. Which piece can **not** be put in the middle for this?",
- "options": [
-  "",
-  "",
-  "",
-  "",
-  ""
- ],
+ "options": ["Piece (A)", "Piece (B)", "Piece (C)", "Piece (D)", "Piece (E)"],
  "answer": "D",
  "solution": "Put each piece in the middle and follow the line. With A, B, C and E you can reach the other arrow. With D the line leads somewhere else.",
  "idea": "Follow the line to the middle",
@@ -329,13 +299,7 @@ addPaper("kangaroo56-2021", [
  "n": 16,
  "topic": "Logic & Patterns",
  "q": "A triangular pyramid is built with 10 identical balls, as shown. Each ball has one of the letters A, B, C, D and E on it. There are 2 balls with each letter. The picture shows three side views of the pyramid. What is the letter on the ball with the question mark?",
- "options": [
-  "A",
-  "B",
-  "C",
-  "D",
-  "E"
- ],
+ "options": ["Letter A", "Letter B", "Letter C", "Letter D", "Letter E"],
  "answer": "A",
  "solution": "A ball on an edge of the pyramid is seen in two views. Matching the three views, you find both balls with B, C, D and E among the ones shown. A has been seen only once, at the top. So the hidden ball is A.",
  "idea": "Count the letters",
@@ -351,13 +315,7 @@ addPaper("kangaroo56-2021", [
  "n": 17,
  "topic": "Logic & Patterns",
  "q": "Ronja had four white tokens and Wanja had four grey tokens. They took turns to place one of their tokens to make two piles. Ronja placed her first token first. Which pair of piles could they **not** make?",
- "options": [
-  "",
-  "",
-  "",
-  "",
-  ""
- ],
+ "options": ["Piles (A)", "Piles (B)", "Piles (C)", "Piles (D)", "Piles (E)"],
  "answer": "E",
  "solution": "Take the tokens off again in the opposite order: grey, white, grey, ... always from the top of a pile. In A to D this works to the end. In E it gets stuck, so this pair is impossible.",
  "idea": "Who plays first?",
@@ -415,13 +373,7 @@ addPaper("kangaroo56-2021", [
  "n": 20,
  "topic": "Algebra & Word Problems",
  "q": "There is a single train track between X and Y. A train company wants one train to leave from X and one train to leave from Y at the same time every day. At constant speed a train needs 180 minutes from X to Y and 60 minutes from Y to X. The company wants to build a short double track so that the trains do not crash. Where should it be?",
- "options": [
-  "",
-  "",
-  "",
-  "",
-  ""
- ],
+ "options": ["Track (A)", "Track (B)", "Track (C)", "Track (D)", "Track (E)"],
  "answer": "B",
  "solution": "The train from Y is $3$ times as fast. When they meet, the train from X has gone one quarter of the $6$ parts, which is $1.5$ parts. That is in the middle of the second part from X: picture B.",
  "idea": "Where do they meet?",
@@ -479,13 +431,7 @@ addPaper("kangaroo56-2021", [
  "n": 23,
  "topic": "Geometry & Spatial",
  "q": "The picture at the top shows three gears with a black tooth on each. Which picture shows the correct position of the black teeth after the small gear has made a full turn clockwise?",
- "options": [
-  "",
-  "",
-  "",
-  "",
-  ""
- ],
+ "options": ["Picture (A)", "Picture (B)", "Picture (C)", "Picture (D)", "Picture (E)"],
  "answer": "A",
  "solution": "After a full turn the black tooth of the small gear is where it was. The other two gears turn anti-clockwise and clockwise in turn, and each moves on by as many teeth as the small gear has. This gives picture A.",
  "idea": "Neighbours turn the other way",
@@ -625,13 +571,7 @@ addPaper("kangaroo56-2021", [
  "n": 30,
  "topic": "Logic & Patterns",
  "q": "There are rectangular cards divided into four equal cells with different shapes: a square, a star, a circle and a triangle. Cards can be placed side by side only if the same shapes appear in touching cells. Nine cards are used to form a rectangle as shown. Which of the cards was definitely **not** used?",
- "options": [
-  "",
-  "",
-  "",
-  "",
-  ""
- ],
+ "options": ["Card (A)", "Card (B)", "Card (C)", "Card (D)", "Card (E)"],
  "answer": "E",
  "solution": "Starting from the first card, the shapes on the common side are fixed for the next card, and each card has all four shapes. Writing down the possible cards for every place shows that A, B, C and D can occur, but E cannot.",
  "idea": "Go from card to card",

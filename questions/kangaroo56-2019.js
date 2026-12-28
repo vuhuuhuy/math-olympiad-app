@@ -23,13 +23,7 @@ addPaper("kangaroo56-2019", [
  "n": 2,
  "topic": "Number Theory & Arithmetic",
  "q": "The Mayan people wrote numbers with dots and bars. A dot is written for 1 and a bar for 5. The number 13 is shown at the top. How did the Mayans write 17?",
- "options": [
-  "",
-  "",
-  "",
-  "",
-  ""
- ],
+ "options": ["Sign (A)", "Sign (B)", "Sign (C)", "Sign (D)", "Sign (E)"],
  "answer": "C",
  "solution": "$17 = 3 \\times 5 + 2$, so it needs $3$ bars and $2$ dots: picture C.",
  "idea": "How many fives?",
@@ -65,13 +59,7 @@ addPaper("kangaroo56-2019", [
  "n": 4,
  "topic": "Logic & Patterns",
  "q": "Carrie has started to draw a cat (the picture at the top). She finishes her drawing by adding more colour. Which of the figures below can be her drawing?",
- "options": [
-  "",
-  "",
-  "",
-  "",
-  ""
- ],
+ "options": ["Cat (A)", "Cat (B)", "Cat (C)", "Cat (D)", "Cat (E)"],
  "answer": "C",
  "solution": "The ears must be at least as black as before, and the nose must be the triangle pointing down. Only picture C has the thick black ears and that nose.",
  "idea": "Nothing disappears",
@@ -87,13 +75,7 @@ addPaper("kangaroo56-2019", [
  "n": 5,
  "topic": "Geometry & Spatial",
  "q": "The sum of the dots on opposite faces of an ordinary die is equal to 7. Which of the following shows the ordinary one?",
- "options": [
-  "",
-  "",
-  "",
-  "",
-  ""
- ],
+ "options": ["Die (A)", "Die (B)", "Die (C)", "Die (D)", "Die (E)"],
  "answer": "E",
  "solution": "If two visible faces add up to $7$, the die is not ordinary. A shows $2$ and $5$, B shows $4$ and $3$, C shows $3$ and $4$, D shows $1$ and $6$. Only in E do no two visible faces add up to $7$.",
  "idea": "Neighbours are not partners",
@@ -191,13 +173,7 @@ addPaper("kangaroo56-2019", [
  "n": 10,
  "topic": "Geometry & Spatial",
  "q": "Michael paints the following buildings made up of identical cubes. Which building needs the most paint?",
- "options": [
-  "",
-  "",
-  "",
-  "",
-  ""
- ],
+ "options": ["Building (A)", "Building (B)", "Building (C)", "Building (D)", "Building (E)"],
  "answer": "A",
  "solution": "A has $6$ cubes and $5$ touching places: $36 - 10 = 26$ faces. B: $24 - 6 = 18$. C has $6$ cubes with $6$ touching places: $24$. D and E have $5$ cubes with $4$ touching places: $22$. A needs the most paint.",
  "idea": "Count free faces",
@@ -275,13 +251,7 @@ addPaper("kangaroo56-2019", [
  "n": 14,
  "topic": "Number Theory & Arithmetic",
  "q": "Five equal squares are divided into smaller squares. Which square has the largest black area?",
- "options": [
-  "",
-  "",
-  "",
-  "",
-  ""
- ],
+ "options": ["Square (A)", "Square (B)", "Square (C)", "Square (D)", "Square (E)"],
  "answer": "B",
  "solution": "The black parts are $\\frac{2}{4}$, $\\frac{5}{9}$, $\\frac{8}{16}$, $\\frac{13}{25}$ and $\\frac{18}{36}$. A, C and E are exactly one half. $\\frac{5}{9} \\approx 0.56$ is larger than $\\frac{13}{25} = 0.52$. So B.",
  "idea": "Write fractions",
@@ -489,13 +459,7 @@ addPaper("kangaroo56-2019", [
  "n": 24,
  "topic": "Geometry & Spatial",
  "q": "Each of the following pictures shows the net of a cube. Only one of the resulting cubes has a closed line on it. Which one?",
- "options": [
-  "",
-  "",
-  "",
-  "",
-  ""
- ],
+ "options": ["Net (A)", "Net (B)", "Net (C)", "Net (D)", "Net (E)"],
  "answer": "D",
  "solution": "Follow the two ends of the line. When net D is folded, the edge at the top and the edge at the far left are glued together, at their midpoints, so the line closes. In the other nets the two ends land on different edges.",
  "idea": "Where do the ends meet?",

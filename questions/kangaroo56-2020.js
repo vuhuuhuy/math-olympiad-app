@@ -3,13 +3,7 @@ addPaper("kangaroo56-2020", [
  "n": 1,
  "topic": "Logic & Patterns",
  "q": "A large square is made up of smaller white and grey squares, as shown at the top. What does it look like if the white and grey squares are interchanged?",
- "options": [
-  "",
-  "",
-  "",
-  "",
-  ""
- ],
+ "options": ["Square (A)", "Square (B)", "Square (C)", "Square (D)", "Square (E)"],
  "answer": "D",
  "solution": "The rows of the large square, with colours swapped, have grey squares in these places: row 1: third; row 2: first and fourth; row 3: first and second; row 4: third and fourth. That is picture D.",
  "idea": "Swap one row at a time",
@@ -25,13 +19,7 @@ addPaper("kangaroo56-2020", [
  "n": 2,
  "topic": "Algebra & Word Problems",
  "q": "As Amira walks from Atown to Betown she passes the five signposts shown. One of them is wrong. Which one?",
- "options": [
-  "",
-  "",
-  "",
-  "",
-  ""
- ],
+ "options": ["Signpost (A)", "Signpost (B)", "Signpost (C)", "Signpost (D)", "Signpost (E)"],
  "answer": "D",
  "solution": "The two distances on a sign add up to the distance from Atown to Betown. The sums are $11, 11, 11, 13, 11$. The fourth sign is wrong.",
  "idea": "The total distance never changes",
@@ -47,13 +35,7 @@ addPaper("kangaroo56-2020", [
  "n": 3,
  "topic": "Geometry & Spatial",
  "q": "The pictures show five pieces of transparent film. Flora folded one of them along the dotted lines and got the result shown at the top. Which piece did Flora fold?",
- "options": [
-  "",
-  "",
-  "",
-  "",
-  ""
- ],
+ "options": ["Piece (A)", "Piece (B)", "Piece (C)", "Piece (D)", "Piece (E)"],
  "answer": "E",
  "solution": "After folding, all three letters must lie exactly on the F. So the left square must show F mirrored in the vertical line, and the lower square must show F mirrored in the horizontal line. That is piece E.",
  "idea": "Folding makes a mirror image",
@@ -275,13 +257,7 @@ addPaper("kangaroo56-2020", [
  "n": 14,
  "topic": "Logic & Patterns",
  "q": "Mary has 10 white cubes, 9 grey cubes and 8 black cubes, all of the same size. She glues all these cubes together to build a big cube. One of the cubes below is the one she builds. Which one is it?",
- "options": [
-  "",
-  "",
-  "",
-  "",
-  ""
- ],
+ "options": ["Cube (A)", "Cube (B)", "Cube (C)", "Cube (D)", "Cube (E)"],
  "answer": "B",
  "solution": "In B you see exactly $9$ grey and $10$ white cubes, and the $8$ hidden ones can be black. In A no white cube is visible, but $19$ visible cubes cannot be only grey and black, because there are only $17$. The other pictures do not match the numbers either.",
  "idea": "What can you see?",
@@ -317,13 +293,7 @@ addPaper("kangaroo56-2020", [
  "n": 16,
  "topic": "Geometry & Spatial",
  "q": "The diagrams show five paths marked with a thick line. Which path is the shortest?",
- "options": [
-  "",
-  "",
-  "",
-  "",
-  ""
- ],
+ "options": ["Path (A)", "Path (B)", "Path (C)", "Path (D)", "Path (E)"],
  "answer": "C",
  "solution": "Each path has $5$ equal straight parts. With quarter arcs worth $1, 2, 3$, the arcs add up to A $12$, B $11$, C $8$, D $12$, E $11$. Path C is the shortest.",
  "idea": "Large arcs are long",
@@ -339,13 +309,7 @@ addPaper("kangaroo56-2020", [
  "n": 17,
  "topic": "Geometry & Spatial",
  "q": "Giorgio has two equal pieces of wire with the shape at the top. Which of the shapes below **cannot** be made by putting these two pieces together?",
- "options": [
-  "",
-  "",
-  "",
-  "",
-  ""
- ],
+ "options": ["Shape (A)", "Shape (B)", "Shape (C)", "Shape (D)", "Shape (E)"],
  "answer": "E",
  "solution": "One wire has parts of length $1, 2, 1, 1, 1$. In A to D the line splits in the middle into two such pieces. In E one half has a side of length $2$, but the other half has only sides of length $1$, so E is impossible.",
  "idea": "Where is the middle?",
@@ -425,13 +389,7 @@ addPaper("kangaroo56-2020", [
  "n": 21,
  "topic": "Geometry & Spatial",
  "q": "Mary put the same amount of liquid in three rectangular vessels. Viewed from the front, they seem to have the same size, but the liquid has risen to different levels. Which picture shows the three vessels from above?",
- "options": [
-  "",
-  "",
-  "",
-  "",
-  ""
- ],
+ "options": ["Picture (A)", "Picture (B)", "Picture (C)", "Picture (D)", "Picture (E)"],
  "answer": "A",
  "solution": "Vessel II has the highest level, so the smallest base. Vessel III has the lowest level, so the largest base. I is in between. That is picture A.",
  "idea": "High level, small base",
@@ -487,13 +445,7 @@ addPaper("kangaroo56-2020", [
  "n": 24,
  "topic": "Algebra & Word Problems",
  "q": "Which of the following will definitely balance the third scale?",
- "options": [
-  "",
-  "",
-  "",
-  "",
-  ""
- ],
+ "options": ["Group (A)", "Group (B)", "Group (C)", "Group (D)", "Group (E)"],
  "answer": "C",
  "solution": "From the first scale: arrow $=$ $2$ circles $+$ $1$ square $-$ $1$ triangle. So the third scale has $3$ squares $+$ $2$ circles $-$ $1$ triangle. Three squares are $2$ triangles and $1$ circle. That gives $1$ triangle and $3$ circles: option C.",
  "idea": "Replace the arrow",

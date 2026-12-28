@@ -585,13 +585,7 @@ addPaper("amc8-2015", [
  "n": 23,
  "topic": "Number Theory & Arithmetic",
  "q": "Tom has twelve slips of paper which he wants to put into five cups labeled A, B, C, D, E. The sums must be consecutive integers. Numbers are 2, 2, 2, 2.5, 2.5, 3, 3, 3, 3, 3.5, 4, 4.5. If 2 goes to E and 3 goes to B, what cup must 3.5 go to?",
- "options": [
-  "A",
-  "B",
-  "C",
-  "D",
-  "E"
- ],
+ "options": ["Cup A", "Cup B", "Cup C", "Cup D", "Cup E"],
  "answer": "D",
  "solution": "Total sum is 35, so cup sums are 5, 6, 7, 8, 9. Testing constraints, 3.5 must go into Cup D.",
  "idea": "Find the five sums",

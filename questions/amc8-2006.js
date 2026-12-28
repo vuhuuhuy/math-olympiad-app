@@ -247,13 +247,7 @@ addPaper("amc8-2006", [
  "n": 10,
  "topic": "Geometry & Spatial",
  "q": "Jorge's teacher asks him to plot all the ordered pairs $(w, l)$ of positive integers for which $w$ is the width and $l$ is the length of a rectangle with area 12. What should his graph look like?",
- "options": [
-  "",
-  "",
-  "",
-  "",
-  ""
- ],
+ "options": ["Graph (A)", "Graph (B)", "Graph (C)", "Graph (D)", "Graph (E)"],
  "answer": "A",
  "solution": "When the area of a rectangle is 12 square units and the side lengths are integers, the factors of 12 are the possible dimensions: (1, 12), (2, 6), (3, 4), (4, 3), (6, 2), and (12, 1). Only Graph A displays these inverse relationship points.",
  "idea": "List the pairs",

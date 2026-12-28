@@ -3,13 +3,7 @@ addPaper("kangaroo56-2015", [
  "n": 1,
  "topic": "Number Theory & Arithmetic",
  "q": "Which figure has one half shaded?",
- "options": [
-  "",
-  "",
-  "",
-  "",
-  ""
- ],
+ "options": ["Figure (A)", "Figure (B)", "Figure (C)", "Figure (D)", "Figure (E)"],
  "answer": "B",
  "solution": "A shows $\\frac{1}{3}$, C shows $\\frac{3}{4}$, D shows $\\frac{1}{4}$ and E shows $\\frac{2}{5}$. Only the triangle B is cut into two equal parts with one of them shaded.",
  "idea": "Equal parts",
@@ -25,13 +19,7 @@ addPaper("kangaroo56-2015", [
  "n": 2,
  "topic": "Geometry & Spatial",
  "q": "My umbrella has KANGAROO written on top. The picture at the top shows it from above. Which of the other pictures does **not** show my umbrella?",
- "options": [
-  "",
-  "",
-  "",
-  "",
-  ""
- ],
+ "options": ["Umbrella (A)", "Umbrella (B)", "Umbrella (C)", "Umbrella (D)", "Umbrella (E)"],
  "answer": "C",
  "solution": "From the side the letters appear turned upside down, but turning never makes a mirror image. In picture C the letter R is mirrored, so it cannot be my umbrella.",
  "idea": "Look for a mirror image",
@@ -279,13 +267,7 @@ addPaper("kangaroo56-2015", [
  "n": 14,
  "topic": "Geometry & Spatial",
  "q": "Which of these five nets cannot be the net of a pyramid?",
- "options": [
-  "",
-  "",
-  "",
-  "",
-  ""
- ],
+ "options": ["Net (A)", "Net (B)", "Net (C)", "Net (D)", "Net (E)"],
  "answer": "C",
  "solution": "In net C the extra triangles at the top and at the bottom are both on the left. After folding, both would cover the left side of the pyramid and the right side would stay open. So C is not a net.",
  "idea": "Fold in your head",

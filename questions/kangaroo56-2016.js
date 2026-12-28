@@ -195,13 +195,7 @@ addPaper("kangaroo56-2016", [
  "n": 10,
  "topic": "Geometry & Spatial",
  "q": "The piece of paper shown is folded along the dotted lines to make an open box. The box is put on a table with the open side at the top. Which face is at the bottom of the box?",
- "options": [
-  "A",
-  "B",
-  "C",
-  "D",
-  "E"
- ],
+ "options": ["Face A", "Face B", "Face C", "Face D", "Face E"],
  "answer": "B",
  "solution": "In the row C, D, E, the faces C and E are opposite. When you fold, A is opposite D. Only B is left, and it touches all four of them. B is the bottom.",
  "idea": "The bottom touches all the others",
@@ -217,13 +211,7 @@ addPaper("kangaroo56-2016", [
  "n": 11,
  "topic": "Geometry & Spatial",
  "q": "Which of the figures cannot be formed by gluing the two identical squares of paper together?",
- "options": [
-  "",
-  "",
-  "",
-  "",
-  ""
- ],
+ "options": ["Figure (A)", "Figure (B)", "Figure (C)", "Figure (D)", "Figure (E)"],
  "answer": "A",
  "solution": "In A the roof would be the corner of a turned square. But a turned square is wider than the other square, so it would stick out at the sides, as in picture E. So A is impossible.",
  "idea": "How wide is a turned square?",
@@ -259,13 +247,7 @@ addPaper("kangaroo56-2016", [
  "n": 13,
  "topic": "Logic & Patterns",
  "q": "Five squirrels $A, B, C, D$ and $E$ are sitting on a line. There are 6 nuts, marked by crosses. At one moment the squirrels start running to the nearest nut at the same speed. As soon as a squirrel picks a nut it starts running to the next closest nut. Which squirrel will get two nuts?",
- "options": [
-  "A",
-  "B",
-  "C",
-  "D",
-  "E"
- ],
+ "options": ["Squirrel A", "Squirrel B", "Squirrel C", "Squirrel D", "Squirrel E"],
  "answer": "C",
  "solution": "A, C, D and E each have a nut one step away and take it. Two nuts are left. B reaches the left one after $3$ steps, before A can come back. C needs $1 + 3 = 4$ steps for the other, and D needs $5$. So C gets two nuts.",
  "idea": "Follow them second by second",
@@ -321,13 +303,7 @@ addPaper("kangaroo56-2016", [
  "n": 16,
  "topic": "Geometry & Spatial",
  "q": "Bart is getting his hair cut. When he looks in the mirror he sees the clock as in the picture at the top. What would he have seen if he had looked in the mirror ten minutes earlier?",
- "options": [
-  "",
-  "",
-  "",
-  "",
-  ""
- ],
+ "options": ["Clock (A)", "Clock (B)", "Clock (C)", "Clock (D)", "Clock (E)"],
  "answer": "E",
  "solution": "In the mirror the minute hand points at $9$, so it really points at $3$: the time is $10{:}15$. Ten minutes earlier it was $10{:}05$, with the minute hand at $1$. In the mirror it appears at $11$, which is picture E.",
  "idea": "What is the real time?",
@@ -529,13 +505,7 @@ addPaper("kangaroo56-2016", [
  "n": 26,
  "topic": "Geometry & Spatial",
  "q": "A big cube was built from 8 identical small cubes, some black and some white. Five faces of the big cube are shown in the top row. What does the sixth face look like?",
- "options": [
-  "",
-  "",
-  "",
-  "",
-  ""
- ],
+ "options": ["Face (A)", "Face (B)", "Face (C)", "Face (D)", "Face (E)"],
  "answer": "D",
  "solution": "Each black cube shows $3$ black squares, so the total number of black squares is a multiple of $3$. The five faces show $2 + 1 + 1 + 1 + 1 = 6$. The sixth face has $0$ or $3$ black squares. If it had $3$, those three black cubes would show two black squares side by side on a neighbouring face, but no face looks like that. So the last face is all white.",
  "idea": "Every small cube is seen three times",

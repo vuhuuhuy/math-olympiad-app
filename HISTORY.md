@@ -4,6 +4,7 @@
 
 - The chart shows the date of every practice day.
 - The days left until the competition are shown in red.
+- Choices that are only shown in a picture now have names, such as "Graph (A)" (60 questions).
 - The score table has Topic and Level columns. New sets keep the topic and level that were chosen.
 
 ## 27 December 2026: friends can create their own account

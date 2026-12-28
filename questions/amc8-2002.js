@@ -385,13 +385,7 @@ addPaper("amc8-2002", [
  "n": 15,
  "topic": "Geometry & Spatial",
  "q": "Which of the following polygons has the largest area?",
- "options": [
-  "A",
-  "B",
-  "C",
-  "D",
-  "E"
- ],
+ "options": ["Polygon A", "Polygon B", "Polygon C", "Polygon D", "Polygon E"],
  "answer": "E",
  "solution": "Assume each grid square has side length $1$ unit (area $1$). We calculate the area of each polygon using Pick's Theorem ($A = i + \\frac{b}{2} - 1$) or by decomposing into rectangles and right triangles:\n• **Polygon A:** A triangle with base $3$ and height $2$: $\\text{Area} = \\frac{1}{2} \\times 3 \\times 2 = 3$.\n• **Polygon B:** A parallelogram with base $2$ and height $2$: $\\text{Area} = 2 \\times 2 = 4$.\n• **Polygon C:** A triangle with base $3$ and height $3$: $\\text{Area} = \\frac{1}{2} \\times 3 \\times 3 = 4.5$.\n• **Polygon D:** A trapezoid with bases $1$ and $3$, height $2$: $\\text{Area} = \\frac{1 + 3}{2} \\times 2 = 4$.\n• **Polygon E:** A shape that encloses $4$ full interior unit squares and several half-squares; decomposing shows: $\\text{Area} = 5$.\nComparing: $3, 4, 4.5, 4, 5$. Polygon E has the largest area.",
  "idea": "Cut into squares and half squares",

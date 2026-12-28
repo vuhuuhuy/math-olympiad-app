@@ -149,13 +149,7 @@ addPaper("kangaroo56-2013", [
  "n": 8,
  "topic": "Algebra & Word Problems",
  "q": "Ann rides her bicycle through the afternoon at constant speed. The clocks show the time at the beginning and at the end of the ride. Which picture shows the position of the minute hand when Ann has finished one third of the ride?",
- "options": [
-  "",
-  "",
-  "",
-  "",
-  ""
- ],
+ "options": ["Clock (A)", "Clock (B)", "Clock (C)", "Clock (D)", "Clock (E)"],
  "answer": "D",
  "solution": "The ride lasts from $1{:}30$ to $3{:}30$, which is $120$ minutes. After one third, $40$ minutes, it is $2{:}10$. The minute hand points at the $2$, which is picture D.",
  "idea": "Read the clocks, then take a third",
@@ -257,13 +251,7 @@ addPaper("kangaroo56-2013", [
  "n": 13,
  "topic": "Geometry & Spatial",
  "q": "John has made a building of cubes. The table shows the building from above, with John standing beside it. In each cell you see the number of cubes in that tower. Which shape will John see?",
- "options": [
-  "",
-  "",
-  "",
-  "",
-  ""
- ],
+ "options": ["Shape (A)", "Shape (B)", "Shape (C)", "Shape (D)", "Shape (E)"],
  "answer": "E",
  "solution": "John sees the tallest tower in each column: $4, 3, 3, 2$ from left to right. That is picture E.",
  "idea": "Only the tallest tower in each line shows",

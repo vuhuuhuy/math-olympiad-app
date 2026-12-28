@@ -3,13 +3,7 @@ addPaper("kangaroo56-2022", [
  "n": 1,
  "topic": "Geometry & Spatial",
  "q": "Six points are placed and numbered as shown at the top. Two triangles are drawn: one by connecting the even numbered points, and one by connecting the odd numbered points. Which shape is the result?",
- "options": [
-  "",
-  "",
-  "",
-  "",
-  ""
- ],
+ "options": ["Shape (A)", "Shape (B)", "Shape (C)", "Shape (D)", "Shape (E)"],
  "answer": "E",
  "solution": "The even triangle joins the points on the left, on the right and at the bottom left. The odd triangle joins the two points at the top and the one at the bottom right. That is picture E.",
  "idea": "Join the points in your head",
@@ -47,13 +41,7 @@ addPaper("kangaroo56-2022", [
  "n": 3,
  "topic": "Geometry & Spatial",
  "q": "The two-sided mirrors reflect the laser beams as shown in the small picture on the left. At which letter does the laser beam leave the picture on the right?",
- "options": [
-  "A",
-  "B",
-  "C",
-  "D",
-  "E"
- ],
+ "options": ["Letter A", "Letter B", "Letter C", "Letter D", "Letter E"],
  "answer": "B",
  "solution": "Follow the beam from mirror to mirror. At each mirror it turns by $90^\\circ$, always as the small picture shows. It leaves the picture at the bottom at letter B.",
  "idea": "One mirror at a time",
@@ -69,13 +57,7 @@ addPaper("kangaroo56-2022", [
  "n": 4,
  "topic": "Logic & Patterns",
  "q": "In the 13th century, monks used to write numbers in the following way. For the numbers 1 to 99 they used the signs shown here or a combination of two of these signs. What did the number 45 look like?",
- "options": [
-  "",
-  "",
-  "",
-  "",
-  ""
- ],
+ "options": ["Sign (A)", "Sign (B)", "Sign (C)", "Sign (D)", "Sign (E)"],
  "answer": "D",
  "solution": "The sign for $40$ is the slanted line on the left of the stem. The sign for $5$ is the small triangle on the right. Together on one stem they give picture D.",
  "idea": "Tens on the left, ones on the right",
@@ -197,13 +179,7 @@ addPaper("kangaroo56-2022", [
  "n": 10,
  "topic": "Logic & Patterns",
  "q": "Five big and four small elephants are marching along a path. The path is narrow, so they cannot change their order. At the fork each elephant goes either to the right or to the left. Which situation **cannot** happen?",
- "options": [
-  "",
-  "",
-  "",
-  "",
-  ""
- ],
+ "options": ["Picture (A)", "Picture (B)", "Picture (C)", "Picture (D)", "Picture (E)"],
  "answer": "C",
  "solution": "On each branch the elephants keep their order. In A, B, D and E the two groups can be mixed to give the original line. In C this is not possible, whichever group the front elephants come from.",
  "idea": "The order stays the same",
@@ -263,13 +239,7 @@ addPaper("kangaroo56-2022", [
  "n": 13,
  "topic": "Geometry & Spatial",
  "q": "Some art work can be seen on a square transparent piece of foil. The foil is folded over twice as shown at the top. What does the foil look like after it has been folded over twice?",
- "options": [
-  "",
-  "",
-  "",
-  "",
-  ""
- ],
+ "options": ["Picture (A)", "Picture (B)", "Picture (C)", "Picture (D)", "Picture (E)"],
  "answer": "A",
  "solution": "Everything lands on one quarter of the foil. Reflect each part in its fold line and lay the pictures on top of each other. This gives picture A.",
  "idea": "Fold one step at a time",
@@ -389,13 +359,7 @@ addPaper("kangaroo56-2022", [
  "n": 19,
  "topic": "Geometry & Spatial",
  "q": "Anna has glued together several cubes of the same size to form the solid at the top. Which picture shows a different view of this solid?",
- "options": [
-  "",
-  "",
-  "",
-  "",
-  ""
- ],
+ "options": ["Picture (A)", "Picture (B)", "Picture (C)", "Picture (D)", "Picture (E)"],
  "answer": "C",
  "solution": "The solid has two arms joined by a middle part, pointing in different directions. When you turn it, the lengths and the way the arms are joined stay the same, and no mirror image is allowed. Only picture C fits.",
  "idea": "Describe the solid",

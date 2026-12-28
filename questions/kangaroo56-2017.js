@@ -3,13 +3,7 @@ addPaper("kangaroo56-2017", [
  "n": 1,
  "topic": "Logic & Patterns",
  "q": "Four cards lie in a row, as shown at the top. Which row of cards can you **not** get if you may swap only two cards?",
- "options": [
-  "",
-  "",
-  "",
-  "",
-  ""
- ],
+ "options": ["Row (A)", "Row (B)", "Row (C)", "Row (D)", "Row (E)"],
  "answer": "B",
  "solution": "One swap changes exactly two places. In $0\\,1\\,2\\,7$ three cards ($2$, $0$ and $1$) have moved, so it cannot be done with one swap. All the other rows differ in just two places.",
  "idea": "One swap changes two places",
@@ -45,13 +39,7 @@ addPaper("kangaroo56-2017", [
  "n": 3,
  "topic": "Geometry & Spatial",
  "q": "Alice has 4 pieces like the one at the top. Which picture can she **not** make from these 4 pieces?",
- "options": [
-  "",
-  "",
-  "",
-  "",
-  ""
- ],
+ "options": ["Picture (A)", "Picture (B)", "Picture (C)", "Picture (D)", "Picture (E)"],
  "answer": "E",
  "solution": "In E the bars at the left ends of the top and bottom rows must lie flat, and so must the bar at the right end. What is left is $3$ squares that are not in one straight line. So E cannot be made. The others can.",
  "idea": "Fit the bars one at a time",
@@ -109,13 +97,7 @@ addPaper("kangaroo56-2017", [
  "n": 6,
  "topic": "Algebra & Word Problems",
  "q": "Jane, Kate and Lynn go for a walk. Jane walks up front, Kate walks in the middle and Lynn walks behind. Jane weighs 500 kg more than Kate. Kate weighs 1000 kg less than Lynn. Which of the following pictures shows Jane, Kate and Lynn in the right order?",
- "options": [
-  "",
-  "",
-  "",
-  "",
-  ""
- ],
+ "options": ["Picture (A)", "Picture (B)", "Picture (C)", "Picture (D)", "Picture (E)"],
  "answer": "A",
  "solution": "If Kate weighs $1000$ kg, Jane weighs $1500$ kg and Lynn weighs $2000$ kg. From the front: medium, small, large. The rhinos walk to the left, so it is picture A.",
  "idea": "Put the weights in order",
@@ -193,13 +175,7 @@ addPaper("kangaroo56-2017", [
  "n": 10,
  "topic": "Geometry & Spatial",
  "q": "Bob folded a piece of paper, used a hole puncher and punched exactly one hole. The unfolded paper is shown at the top. Which picture shows the lines along which Bob folded the paper?",
- "options": [
-  "",
-  "",
-  "",
-  "",
-  ""
- ],
+ "options": ["Picture (A)", "Picture (B)", "Picture (C)", "Picture (D)", "Picture (E)"],
  "answer": "D",
  "solution": "Every fold line is a mirror between neighbouring holes. The holes lie along one diagonal, so the mirror lines must run across it, in the direction of the other diagonal. That is picture D.",
  "idea": "Holes are mirror images",
@@ -343,13 +319,7 @@ addPaper("kangaroo56-2017", [
  "n": 17,
  "topic": "Geometry & Spatial",
  "q": "There is a picture of a kangaroo in the first triangle. Dotted lines act as mirrors. The first 2 reflections are shown. What does the reflection look like in the shaded triangle?",
- "options": [
-  "",
-  "",
-  "",
-  "",
-  ""
- ],
+ "options": ["Triangle (A)", "Triangle (B)", "Triangle (C)", "Triangle (D)", "Triangle (E)"],
  "answer": "E",
  "solution": "After six reflections the pattern repeats: a seventh triangle would look exactly like the first. The shaded triangle is the one just before it, so it is the mirror image of the first triangle in its left side. There the head is at the top and the tail points down to the right: picture E.",
  "idea": "The pattern repeats",
@@ -427,13 +397,7 @@ addPaper("kangaroo56-2017", [
  "n": 21,
  "topic": "Geometry & Spatial",
  "q": "A bar consists of 2 grey cubes and 1 white cube glued together, as shown at the top. Which figure can be built from 9 such bars?",
- "options": [
-  "",
-  "",
-  "",
-  "",
-  ""
- ],
+ "options": ["Figure (A)", "Figure (B)", "Figure (C)", "Figure (D)", "Figure (E)"],
  "answer": "A",
  "solution": "A white cube needs two grey cubes in one straight line with it, and it must be at the end. In B, the white cube at the right of the middle row has no line like that. In C and D, the same is true for the white cube at the top left corner. In E, the bars that are forced by the visible cubes get in each other's way. Only A can be filled with $9$ bars.",
  "idea": "White is always at the end of a bar",

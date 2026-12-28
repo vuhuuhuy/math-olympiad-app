@@ -43,13 +43,7 @@ addPaper("kangaroo56-2014", [
  "n": 3,
  "topic": "Geometry & Spatial",
  "q": "Two large rings, one grey and one white, are linked. Peter is in front of the rings and sees the picture at the top. Paul is behind the rings. What does he see?",
- "options": [
-  "",
-  "",
-  "",
-  "",
-  ""
- ],
+ "options": ["Picture (A)", "Picture (B)", "Picture (C)", "Picture (D)", "Picture (E)"],
  "answer": "D",
  "solution": "For Paul the grey ring is on the left. At the upper crossing Peter sees white in front of grey, so Paul sees grey in front there. At the lower crossing Paul sees white in front. That is picture D.",
  "idea": "Behind means mirrored",
@@ -211,13 +205,7 @@ addPaper("kangaroo56-2014", [
  "n": 11,
  "topic": "Geometry & Spatial",
  "q": "Which tile must be added to the picture so that the white area is as large as the black area?",
- "options": [
-  "",
-  "",
-  "",
-  "",
-  "It is impossible"
- ],
+ "options": ["Tile (A)", "Tile (B)", "Tile (C)", "Tile (D)", "It is impossible"],
  "answer": "E",
  "solution": "The six half-black tiles give black $3$ and white $3$. The two white tiles make white $5$. Black needs to reach $4\\frac{1}{2}$, but one more tile can only bring it to $4$. It is impossible.",
  "idea": "Count half tiles",
@@ -273,13 +261,7 @@ addPaper("kangaroo56-2014", [
  "n": 14,
  "topic": "Logic & Patterns",
  "q": "Kangaroos A, B, C, D and E are sitting in that order, clockwise, around a circular table. Exactly when the bell rings, each kangaroo but one exchanges its position with a neighbour. The resulting positions, clockwise and starting with A, are A, E, B, D, C. Which kangaroo did not move?",
- "options": [
-  "A",
-  "B",
-  "C",
-  "D",
-  "E"
- ],
+ "options": ["Kangaroo A", "Kangaroo B", "Kangaroo C", "Kangaroo D", "Kangaroo E"],
  "answer": "B",
  "solution": "Suppose B stays. Then C swaps with D, and E swaps with A. The circle A, B, C, D, E becomes E, B, D, C, A. Starting from A and going clockwise: A, E, B, D, C. That matches, so B did not move.",
  "idea": "Compare neighbours",
@@ -293,13 +275,7 @@ addPaper("kangaroo56-2014", [
  "n": 15,
  "topic": "Geometry & Spatial",
  "q": "A square can be formed using four of these five pieces. Which one will not be used?",
- "options": [
-  "A",
-  "B",
-  "C",
-  "D",
-  "E"
- ],
+ "options": ["Piece A", "Piece B", "Piece C", "Piece D", "Piece E"],
  "answer": "B",
  "solution": "Pieces D and E each have a straight inner edge that must meet the other's, so both are used. D has one bump and E one dent. The other two pieces must balance: A has two dents and C has two bumps. B is not used.",
  "idea": "Bumps fit into dents",
@@ -437,13 +413,7 @@ addPaper("kangaroo56-2014", [
  "n": 22,
  "topic": "Algebra & Word Problems",
  "q": "There are 5 songs: song A lasts 3 min, song B – 2 min 30 s, song C – 2 min, song D – 1 min 30 s, and song E – 4 min. These 5 songs are playing in the order A, B, C, D, E in a loop without any breaks. Andy left home when song C was starting to play. He returned home exactly one hour later. Which song was playing when Andy got home?",
- "options": [
-  "A",
-  "B",
-  "C",
-  "D",
-  "E"
- ],
+ "options": ["Song A", "Song B", "Song C", "Song D", "Song E"],
  "answer": "A",
  "solution": "One loop lasts $3 + 2.5 + 2 + 1.5 + 4 = 13$ minutes. $60 = 4 \\times 13 + 8$. Starting from C: C and D and E take $2 + 1.5 + 4 = 7.5$ minutes, so after $8$ minutes song A is playing.",
  "idea": "Length of one loop",

@@ -67,13 +67,7 @@ addPaper("kangaroo56-2018", [
  "n": 4,
  "topic": "Algebra & Word Problems",
  "q": "A garden is divided into identical squares. Two snails move along the edge of the garden, starting from the point $S$ in different directions. The first snail moves at 1 meter per hour (1 m/h) and the second at 2 meters per hour (2 m/h). At what point will the two snails meet?",
- "options": [
-  "A",
-  "B",
-  "C",
-  "D",
-  "E"
- ],
+ "options": ["Point A", "Point B", "Point C", "Point D", "Point E"],
  "answer": "B",
  "solution": "The perimeter is $24$ sides of small squares. The slow snail walks $\\frac{1}{3}$ of it, $8$ sides: $5$ to the left corner, $2$ up and $1$ to the right. That is point B.",
  "idea": "Share the way round 1 : 2",
@@ -217,13 +211,7 @@ addPaper("kangaroo56-2018", [
  "n": 11,
  "topic": "Geometry & Spatial",
  "q": "In which of the four squares is the black part the largest?",
- "options": [
-  "A",
-  "B",
-  "C",
-  "D",
-  "They are all the same"
- ],
+ "options": ["Square A", "Square B", "Square C", "Square D", "They are all the same"],
  "answer": "E",
  "solution": "In A and B, $2$ of $8$ equal triangles are black. In C and D, $4$ of $16$ equal triangles are black. All of them are $\\frac{1}{4}$.",
  "idea": "Compare with a quarter",
@@ -239,13 +227,7 @@ addPaper("kangaroo56-2018", [
  "n": 12,
  "topic": "Logic & Patterns",
  "q": "Nine cars arrive at a crossroads and drive off as indicated by the arrows. Which figure shows these cars after leaving the crossroads?",
- "options": [
-  "",
-  "",
-  "",
-  "",
-  ""
- ],
+ "options": ["Figure (A)", "Figure (B)", "Figure (C)", "Figure (D)", "Figure (E)"],
  "answer": "B",
  "solution": "To the right go $2$ cars from the left, $1$ from the top and $1$ from the bottom: $4$. Down go $1$ from the top, $1$ from the left and $1$ from the right: $3$. One goes up and one goes left. That is picture B.",
  "idea": "Sort the cars by direction",
@@ -365,13 +347,7 @@ addPaper("kangaroo56-2018", [
  "n": 18,
  "topic": "Geometry & Spatial",
  "q": "The faces of a cube are painted black, white or grey so that opposite faces are of different colour. Which of the following is definitely not a net of this cube?",
- "options": [
-  "",
-  "",
-  "",
-  "",
-  ""
- ],
+ "options": ["Net (A)", "Net (B)", "Net (C)", "Net (D)", "Net (E)"],
  "answer": "E",
  "solution": "In every net the single squares above and below the row become opposite faces. In E both of them are white, which is not allowed. In A to D all opposite pairs have different colours.",
  "idea": "Find the opposite faces",
@@ -449,13 +425,7 @@ addPaper("kangaroo56-2018", [
  "n": 22,
  "topic": "Logic & Patterns",
  "q": "We have five balls A, B, C, D and E. One of the balls weighs 30 g, one weighs 80 g and each of the other three weighs 50 g. Which ball weighs 30 g?",
- "options": [
-  "A",
-  "B",
-  "C",
-  "D",
-  "E"
- ],
+ "options": ["Ball A", "Ball B", "Ball C", "Ball D", "Ball E"],
  "answer": "C",
  "solution": "Three balls weigh at least $130$ g, so on the third scale it is $80 + 50 = 50 + 50 + 30$. So $80$ g is A or D, and $30$ g is B, C or E. On the first scale C and D are heavier than A and B, so D is $80$ g and A is $50$ g. On the second scale E and B are heavier than A and C, so C is the light one: $30$ g.",
  "idea": "Where is the heavy ball?",

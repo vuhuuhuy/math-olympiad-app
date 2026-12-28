@@ -85,13 +85,7 @@ addPaper("amc8-2009", [
  "n": 4,
  "topic": "Geometry & Spatial",
  "q": "The five pieces shown at right can be arranged to form four of the five figures below. Which figure cannot be formed?",
- "options": [
-  "A",
-  "B",
-  "C",
-  "D",
-  "E"
- ],
+ "options": ["Figure A", "Figure B", "Figure C", "Figure D", "Figure E"],
  "answer": "B",
  "solution": "Figure B does not contain any 5-square-long piece, which is required by the longest piece among the five given shapes.",
  "idea": "Place the longest piece first",
