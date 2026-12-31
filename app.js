@@ -72,11 +72,12 @@ function pool(c, o) {
   return list;
 }
 function pick(c, o) {
-  // new questions first, then the ones seen longest ago; topics taken in turn
-  const seen = q => S.q[q.id] ? S.q[q.id].t : 0, groups = {};
-  for (const q of shuffle(pool(c, o)).sort((a, b) => seen(a) - seen(b))) (groups[q.topic] = groups[q.topic] || []).push(q);
+  // new questions first, topics taken in turn; a question comes back only when no new one is left, longest ago first
+  const all = shuffle(pool(c, o)), groups = {};
+  for (const q of all) if (!S.q[q.id]) (groups[q.topic] = groups[q.topic] || []).push(q);
   const names = shuffle(Object.keys(groups)), out = [];
   while (out.length < o.n && names.some(n => groups[n].length)) for (const n of names) if (out.length < o.n && groups[n].length) out.push(groups[n].shift());
+  out.push(...all.filter(q => S.q[q.id]).sort((a, b) => S.q[a.id].t - S.q[b.id].t).slice(0, o.n - out.length));
   return out.sort((a, b) => a.n - b.n).map(q => q.id);
 }
 const mistakes = c => Object.keys(S.q).filter(id => Q[id] && !Q[id].hold && S.q[id].fix && (paperInfo(Q[id].paper) || {}).comp === c).sort((a, b) => S.q[a].t - S.q[b].t);
@@ -323,7 +324,8 @@ function home() {
 
 const figure = q => q.image ? `<button class="zoom" data-zoom="${q.image}" title="Make the picture bigger"><img class="pic" src="images/${q.image}" width="${q.imageWidth || 300}" alt="Diagram for this question"></button>` : "";
 const body = q => `<div class="q md">${q.context ? `<div class="ctx">${md(q.context)}</div>` : ""}${md(q.q)}</div>${figure(q)}`;
-const solution = (q, extra = "") => `<div class="sol md"><h3>Solution</h3>${md(q.solution)}${q.steps ? `<details class="steps"><summary>Show it in small steps</summary><ol>${q.steps.map(x => `<li>${md(x)}</li>`).join("")}</ol></details>` : ""}${q.remember ? `<div class="keep"><h3>Remember for next time</h3>${md(q.remember)}</div>` : ""}${extra}</div>`;
+const method = (q, n) => `<p class="how"><b>Method.</b> ${md(q.how, true)}</p><ol class="md">${q.steps.slice(0, n).map(x => `<li>${md(x)}</li>`).join("")}</ol>`;
+const solution = (q, extra = "", open = false) => `<div class="sol md"><h3>Solution</h3>${md(q.solution)}<details class="steps"${open ? " open" : ""}><summary>The method, step by step</summary>${method(q)}</details>${q.remember ? `<div class="keep"><h3>Remember for next time</h3>${md(q.remember)}</div>` : ""}${extra}</div>`;
 const optText = o => o ? `<span>${md(o, true)}</span>` : "";
 function options(q, o) { // o: chosen, wrong[], reveal, lock
   return `<fieldset class="opts"><legend hidden>Choose one answer</legend>${q.options.map((t, i) => {
@@ -350,12 +352,12 @@ function play() {
   return `<section class="sheet" style="margin-top:0"><div class="bar"><h2>${esc(A.label)} practice</h2><span class="clock" id="clock">${clock(A.secs)}</span></div>
     <div class="dots">${A.qs.map((x, i) => `<span class="${A.done[x] ? A.res[x] : ""} ${i === A.i ? "now" : ""}">${i + 1}</span>`).join("")}</div></section>
   <section class="sheet"><div class="bar"><h2>Question ${A.i + 1}</h2><span class="small soft">${LEVEL[level(q)]}, ${plural(level(q), "point")}</span></div>${body(q)}${options(q, { chosen: done ? null : choice, wrong, reveal: done, lock: done })}
-    ${h ? `<div class="note hint"><h3>${md(q.idea, true)}</h3><ol class="md">${q.hints.slice(0, h).map(x => `<li>${md(x)}</li>`).join("")}</ol></div>` : ""}
+    ${h ? `<div class="note hint"><h3>${md(q.idea, true)}</h3>${method(q, h)}${h < q.steps.length || done ? "" : `<p class="small">That is the last step. Do it and choose your answer.</p>`}</div>` : ""}
     <div aria-live="polite">${done ? (solved ? `<div class="note good"><h3>${first ? (h ? "Correct, with a hint" : "Correct!") : "You got there"}</h3>${first ? (h ? `This earns ${num(Math.round(earned(q, "ok", h) * 10) / 10)} of ${plural(level(q), "point")}. It stays in Fix my mistakes until you solve it alone.` : `Solved on your own: ${plural(level(q), "point")}.`) : "It stays in Fix my mistakes so you can solve it first time later."}</div>` : `<div class="note bad"><h3>The answer is ${q.answer}</h3>Read the solution, then find this one again in Fix my mistakes.</div>`)
-      : wrong.length ? `<div class="note bad"><h3>Not yet</h3>Look at the question again${h < q.hints.length ? ", or take a hint" : ""}, and have another go.</div>` : ""}</div>
-    ${done ? `${solution(q, `<p class="small soft">${q.topic}. From ${paperName(q.paper)}, question ${q.n}.</p>`)}
+      : wrong.length ? `<div class="note bad"><h3>Not yet</h3>Look at the question again${h < q.steps.length ? (h ? ", or see the next step" : ", or take a hint") : ""}, and have another go.</div>` : ""}</div>
+    ${done ? `${solution(q, `<p class="small soft">${q.topic}. From ${paperName(q.paper)}, question ${q.n}.</p>`, !solved && !h)}
       <div class="foot"><span></span><button class="btn main" data-act="next">${last ? "See results" : "Next question"}</button></div>`
-    : `<div class="foot"><div class="row">${h < q.hints.length ? `<button class="btn" data-act="hint">${h ? "Next hint" : "Hint"}${wrong.length ? "" : ` (−${num(level(q) / 10)} point)`}</button>` : ""}${wrong.length ? `<button class="btn plain" data-act="reveal">Show solution</button>` : ""}</div><button class="btn main" data-act="check" ${choice == null ? "disabled" : ""}>Check answer</button></div>`}
+    : `<div class="foot"><div class="row">${h < q.steps.length ? `<button class="btn" data-act="hint">${h ? "Show step " + (h + 1) : "Show me how to start"}${wrong.length ? "" : ` (−${num(level(q) / 10)} point)`}</button>` : ""}${wrong.length ? `<button class="btn plain" data-act="reveal">Show solution</button>` : ""}</div><button class="btn main" data-act="check" ${choice == null ? "disabled" : ""}>Check answer</button></div>`}
   </section><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn plain" data-act="stop">Stop here</button></div>`;
 }
 
@@ -504,7 +506,7 @@ addEventListener("online", () => ACC ? sync() : sendPending());
 
 /* ---------- start ---------- */
 load();
-const questions = Promise.all(CONFIG.papers.map(p => new Promise(ok => { const s = document.createElement("script"); s.src = `questions/${p.id}.js`; s.onload = s.onerror = ok; document.head.append(s); })));
+const questions = Promise.all(CONFIG.papers.map(p => new Promise(ok => { const s = document.createElement("script"); s.src = `questions/${p.id}.js?v=8`; s.onload = s.onerror = ok; document.head.append(s); })));
 const start = () => { if (S.active && !S.active.qs.every(id => Q[id])) S.active = null; draw(); syncHistory(); };
 const asked = signIn ? null : checkSignIn(), first = getItem(KEY + "-signin") == null && !S.sessions.length && asked;
 // a browser that is new here waits a moment for the answer; every other one opens straight away

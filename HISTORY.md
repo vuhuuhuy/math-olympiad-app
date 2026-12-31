@@ -1,5 +1,12 @@
 # History
 
+## 31 December 2026: hints that teach the method
+
+- The first hint now explains the method and shows step 1 worked out with the real numbers. The next two show steps 2 and 3. Same cost as before.
+- AMC 8 and SASMO use the worked steps of the old app again, with the method in front. All 294 Kangaroo questions got worked steps for the first time.
+- After a wrong answer without a hint, the method is open under the solution.
+- A question comes back only when all new ones of the chosen level and topic have been used, the one seen longest ago first.
+
 ## 28 December 2026: points by level
 
 - Practice points: 1 for a Warm-up question, 2 for Medium, 3 for Hard. Each hint takes off a tenth. Mock tests keep the official scoring.
