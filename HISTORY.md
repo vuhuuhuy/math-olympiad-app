@@ -1,5 +1,9 @@
 # History
 
+## 31 December 2026: target line
+
+- The points chart has a dashed line at the target, 15 points per 10 questions. Change it with `target` in `config.js`; 0 hides it.
+
 ## 31 December 2026: missed questions rest for 3 days
 
 - A question that was missed, or solved with a hint, comes back in Fix my mistakes on the third day after. Missed again, it rests again.

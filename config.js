@@ -4,6 +4,8 @@ const CONFIG = {
   signIn: true, // everyone signs in; accounts are kept in the score sheet
   sheetUrl: "https://script.google.com/macros/s/AKfycbxv5mU7px4_bOP2N9nAJ9Mlx2a58W4TSxSNSIq-iIk9aEuDoZn2JQmMP6z_Kbw3M8KkJw/exec",
 
+  target: 15, // points per 10 questions: the dashed line in the Progress chart (0 for no line)
+
   // day: "YYYY-MM-DD" shows a countdown. Leave day empty if only the month is known.
   competitions: [
     { id: "AMC8",   name: "AMC 8",   exam: "29 Jan 2027", day: "2027-01-29", minutes: 40, scoring: "amc" },
