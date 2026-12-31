@@ -80,7 +80,11 @@ function pick(c, o) {
   out.push(...all.filter(q => S.q[q.id]).sort((a, b) => S.q[a.id].t - S.q[b.id].t).slice(0, o.n - out.length));
   return out.sort((a, b) => a.n - b.n).map(q => q.id);
 }
-const mistakes = c => Object.keys(S.q).filter(id => Q[id] && !Q[id].hold && S.q[id].fix && (paperInfo(Q[id].paper) || {}).comp === c).sort((a, b) => S.q[a].t - S.q[b].t);
+// a missed question rests for 3 days before it can be fixed, so it is solved again and not just remembered
+const REST = 3, missed = o => o.miss || o.t, back = o => { const d = new Date(missed(o)); return new Date(d.getFullYear(), d.getMonth(), d.getDate() + REST).getTime(); };
+const allMistakes = c => Object.keys(S.q).filter(id => Q[id] && !Q[id].hold && S.q[id].fix && (paperInfo(Q[id].paper) || {}).comp === c).sort((a, b) => missed(S.q[a]) - missed(S.q[b]));
+const mistakes = c => allMistakes(c).filter(id => back(S.q[id]) <= Date.now());
+const resting = c => { const d = allMistakes(c).map(id => back(S.q[id])).filter(t => t > Date.now()); return d.length ? { n: d.length, when: (d[0] === d[d.length - 1] ? "on " : "from ") + day(d[0]) } : null; };
 function topicStats() {
   const by = {}; for (const t of TOPICS) by[t] = [];
   for (let i = S.sessions.length - 1; i >= 0; i--) for (const [id, r] of S.sessions[i].items || []) { const q = Q[id]; if (q && by[q.topic] && by[q.topic].length < 20) by[q.topic].push(r); }
@@ -96,7 +100,8 @@ function startMock(id) {
 }
 function record(id, r, t = Date.now()) {
   const o = S.q[id] || { k: 0, fix: false };
-  o.r = r; o.t = t; o.k++; if (r === "ok") o.fix = false; else o.fix = true;
+  if (r !== "ok") { o.fix = true; o.miss = t; } else if (o.fix && t >= back(o)) o.fix = false;
+  o.r = r; o.t = t; o.k++;
   S.q[id] = o;
 }
 function finishPractice() {
@@ -290,7 +295,7 @@ function draw(keep) {
 const sel = (name, val, opts) => `<select data-opt="${name}">${opts.map(([v, t]) => `<option value="${esc(v)}" ${String(v) === String(val) ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>`;
 
 function home() {
-  const c = comp(S.comp), ps = papersOf(c.id), fix = mistakes(c.id), A = S.active, o = S.opts;
+  const c = comp(S.comp), ps = papersOf(c.id), fix = mistakes(c.id), rest = resting(c.id), A = S.active, o = S.opts;
   const days = c.day ? Math.ceil((new Date(c.day + "T00:00:00") - Date.now()) / 864e5) : null;
   const all = ps.flatMap(p => PAPERS[p.id]).filter(q => !q.hold), solved = all.filter(q => S.q[q.id] && S.q[q.id].r === "ok").length, avail = pool(c.id, o).length;
   const held = ps.filter(p => p.reserve && !mockDone(p.id)), next = ps.slice().reverse().find(p => !p.reserve && !mockDone(p.id)) || held[held.length - 1] || ps[0];
@@ -309,7 +314,7 @@ function home() {
       ${avail ? "" : `<p class="small">No questions match. Choose another topic or level.</p>`}
       <button class="btn main" data-act="practice" ${avail ? "" : "disabled"}>Start practice</button></section>
     <div class="side">
-      <section class="sheet"><h2>Fix my mistakes</h2><p class="soft">${fix.length ? plural(fix.length, "question") + " to try again. Each one leaves this list when you solve it without a hint." : "Nothing to fix. Questions you miss, or solve with a hint, will wait for you here."}</p>
+      <section class="sheet"><h2>Fix my mistakes</h2><p class="soft">${fix.length ? plural(fix.length, "question") + " to try again. Each one leaves this list when you solve it without a hint." + (rest ? ` ${rest.n} more ${rest.n === 1 ? "comes" : "come"} back ${rest.when}.` : "") : rest ? `Nothing to fix today. ${plural(rest.n, "question")} ${rest.n === 1 ? "comes" : "come"} back ${rest.when}.` : `Nothing to fix. Questions you miss, or solve with a hint, come back here after ${REST} days.`}</p>
         <button class="btn" data-act="fix" ${fix.length ? "" : "disabled"}>Fix ${fix.length ? Math.min(10, fix.length) : ""} now</button></section>
       <section class="sheet"><h2>Mock test</h2><p class="soft">${c.minutes} minutes, no hints.</p>
         <label class="lab">Paper<select id="paper">${ps.map(p => { const best = S.sessions.filter(s => s.paper === p.id && s.mode === "mock").sort((a, b) => b.pts - a.pts)[0]; return `<option value="${p.id}" ${p === next ? "selected" : ""}>${p.name}${best ? ` (best ${num(best.pts)}/${best.max})` : ""}</option>`; }).join("")}</select></label>
@@ -325,6 +330,7 @@ function home() {
 const figure = q => q.image ? `<button class="zoom" data-zoom="${q.image}" title="Make the picture bigger"><img class="pic" src="images/${q.image}" width="${q.imageWidth || 300}" alt="Diagram for this question"></button>` : "";
 const body = q => `<div class="q md">${q.context ? `<div class="ctx">${md(q.context)}</div>` : ""}${md(q.q)}</div>${figure(q)}`;
 const method = (q, n) => `<p class="how"><b>Method.</b> ${md(q.how, true)}</p><ol class="md">${q.steps.slice(0, n).map(x => `<li>${md(x)}</li>`).join("")}</ol>`;
+const later = id => S.q[id] ? `It comes back in Fix my mistakes on ${day(back(S.q[id]))}, to see if you can solve it alone.` : "";
 const solution = (q, extra = "", open = false) => `<div class="sol md"><h3>Solution</h3>${md(q.solution)}<details class="steps"${open ? " open" : ""}><summary>The method, step by step</summary>${method(q)}</details>${q.remember ? `<div class="keep"><h3>Remember for next time</h3>${md(q.remember)}</div>` : ""}${extra}</div>`;
 const optText = o => o ? `<span>${md(o, true)}</span>` : "";
 function options(q, o) { // o: chosen, wrong[], reveal, lock
@@ -353,7 +359,7 @@ function play() {
     <div class="dots">${A.qs.map((x, i) => `<span class="${A.done[x] ? A.res[x] : ""} ${i === A.i ? "now" : ""}">${i + 1}</span>`).join("")}</div></section>
   <section class="sheet"><div class="bar"><h2>Question ${A.i + 1}</h2><span class="small soft">${LEVEL[level(q)]}, ${plural(level(q), "point")}</span></div>${body(q)}${options(q, { chosen: done ? null : choice, wrong, reveal: done, lock: done })}
     ${h ? `<div class="note hint"><h3>${md(q.idea, true)}</h3>${method(q, h)}${h < q.steps.length || done ? "" : `<p class="small">That is the last step. Do it and choose your answer.</p>`}</div>` : ""}
-    <div aria-live="polite">${done ? (solved ? `<div class="note good"><h3>${first ? (h ? "Correct, with a hint" : "Correct!") : "You got there"}</h3>${first ? (h ? `This earns ${num(Math.round(earned(q, "ok", h) * 10) / 10)} of ${plural(level(q), "point")}. It stays in Fix my mistakes until you solve it alone.` : `Solved on your own: ${plural(level(q), "point")}.`) : "It stays in Fix my mistakes so you can solve it first time later."}</div>` : `<div class="note bad"><h3>The answer is ${q.answer}</h3>Read the solution, then find this one again in Fix my mistakes.</div>`)
+    <div aria-live="polite">${done ? (solved ? `<div class="note good"><h3>${first ? (h ? "Correct, with a hint" : "Correct!") : "You got there"}</h3>${first ? (h ? `This earns ${num(Math.round(earned(q, "ok", h) * 10) / 10)} of ${plural(level(q), "point")}. ${later(id)}` : `Solved on your own: ${plural(level(q), "point")}.${S.q[id] && S.q[id].fix ? " " + later(id) : ""}`) : later(id)}</div>` : `<div class="note bad"><h3>The answer is ${q.answer}</h3>Read the solution. ${later(id)}</div>`)
       : wrong.length ? `<div class="note bad"><h3>Not yet</h3>Look at the question again${h < q.steps.length ? (h ? ", or see the next step" : ", or take a hint") : ""}, and have another go.</div>` : ""}</div>
     ${done ? `${solution(q, `<p class="small soft">${q.topic}. From ${paperName(q.paper)}, question ${q.n}.</p>`, !solved && !h)}
       <div class="foot"><span></span><button class="btn main" data-act="next">${last ? "See results" : "Next question"}</button></div>`
@@ -507,7 +513,7 @@ addEventListener("online", () => ACC ? sync() : sendPending());
 /* ---------- start ---------- */
 load();
 const questions = Promise.all(CONFIG.papers.map(p => new Promise(ok => { const s = document.createElement("script"); s.src = `questions/${p.id}.js?v=8`; s.onload = s.onerror = ok; document.head.append(s); })));
-const start = () => { if (S.active && !S.active.qs.every(id => Q[id])) S.active = null; draw(); syncHistory(); };
+const start = () => { if (S.active && !S.active.qs.every(id => Q[id])) S.active = null; if (!S.rest) { redoSquares(); S.rest = REST; save(); } draw(); syncHistory(); };
 const asked = signIn ? null : checkSignIn(), first = getItem(KEY + "-signin") == null && !S.sessions.length && asked;
 // a browser that is new here waits a moment for the answer; every other one opens straight away
 Promise.all([questions, first && Promise.race([first, new Promise(ok => setTimeout(ok, 4000))])]).then(() => {

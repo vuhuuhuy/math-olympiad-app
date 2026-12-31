@@ -1,5 +1,11 @@
 # History
 
+## 31 December 2026: missed questions rest for 3 days
+
+- A question that was missed, or solved with a hint, comes back in Fix my mistakes on the third day after. Missed again, it rests again.
+- It leaves the list only when it is solved without a hint after that rest. Mistakes that were fixed within 3 days before this change come back once more.
+- Home shows how many questions are resting and when the first one comes back.
+
 ## 31 December 2026: hints that teach the method
 
 - The first hint now explains the method and shows step 1 worked out with the real numbers. The next two show steps 2 and 3. Same cost as before.
